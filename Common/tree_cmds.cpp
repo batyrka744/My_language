@@ -318,12 +318,27 @@ errors NodeVerify(const Node_t* node, const VarTable* vars, size_t* visited) {
     return NodeVerify(node->right_son, vars, visited);
 }
 
-errors TreeVerify(const Node_t* root, const VarTable* vars) {
-    if (!root)
+errors LangVerify(const Parser* parser) {
+    if (parser == NULL)
+        return ERR_NULL_PTR;
+        
+    if (!parser->root)
         return ERR_OK;
 
+    if (parser->buffer != NULL) 
+        return ERR_NOT_DESTROYED;
+    
+    if (parser->tokens == NULL)
+        return ERR_NO_MEMORY;
+
+    if (parser->vars.capacity < parser->vars.size)
+        return ERR_WRONG_CAPACITY;
+
+    if (parser->vars.names == NULL)
+        return ERR_NO_MEMORY;
+
     size_t visited = 0;
-    return NodeVerify(root, vars, &visited);
+    return NodeVerify(parser->root, &parser->vars, &visited);
 }
 
 //----------------------------------------------------- SIMPLIFY ---------------------------------------------

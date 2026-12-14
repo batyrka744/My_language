@@ -24,14 +24,14 @@
 #define MAX_TREE_NODES 1000
 #define READ_FILE "code.txt"
 
-#define ASSERT_OK(root, vars) \
+#define ASSERT_OK(parser) \
 ON_DEBUG(\
     do {\
-    errors err = TreeVerify(root, vars);\
+    errors err = LangVerify(parser);\
     if (err != ERR_OK) {\
-        DiffDump_file(root, vars, err, __FILE__, __LINE__, __func__);\
-        assert(0);}\
-    } while(0)\
+        LangDump_file(parser, err, __FILE__, __LINE__, __func__);\
+        assert(false);}\
+    } while(false)\
 )
 
 typedef double var_t;
@@ -53,7 +53,9 @@ enum errors {
     ERR_TREE_CYCLE = 3, 
     ERR_INVALID_CHILDREN = 4,
     ERR_BAD_VAR_IDX = 5,
-    ERR_UNKNOWN_NODE_TYPE = 6
+    ERR_UNKNOWN_NODE_TYPE = 6,
+    ERR_NOT_DESTROYED = 7,
+    ERR_WRONG_CAPACITY = 8
 };
 
 //---------------- OP TYPE ------------
@@ -245,7 +247,7 @@ errors DestroyBranch(Node_t* node);
 
 errors NodeVerify(const Node_t* node, const VarTable* vars, size_t* visited);
 
-errors TreeVerify(const Node_t* root, const VarTable* vars);
+errors LangVerify(const Parser* parser);
 
 ssize_t find_op_by_type(op_type type);
 

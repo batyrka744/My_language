@@ -1,23 +1,6 @@
 #include "Lexer.h"
 
-int main() {
-    
-    Parser parser = {0};
-    init_project(&parser);
 
-    CreateLex(&parser);
-
-    FILE* log_file = fopen(LOG_FILE, "w");
-    my_assert(log_file, -1);
-
-    DumpTokens(&parser, log_file);
-
-    DestroyTokens(&parser);
-    destroy_project(&parser);
-
-    fclose(log_file);
-    return 0;
-}
 
 size_t FindVar(VarTable* vars,  const char* name) {
     my_assert(vars, 404);
