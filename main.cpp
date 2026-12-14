@@ -11,14 +11,12 @@ int main() {
 
     CreateLex(&parser);
 
-    FILE* log_file = fopen(LOG_FILE, "w");
-    my_assert(log_file, -1);
 
-    DumpTokens(&parser, log_file);
+    parser.root = GetGrammar(&parser);
+    LangDump_file(&parser, ERR_OK, __FILE__, __LINE__, __func__);
 
-    DestroyTokens(&parser);
+
     destroy_project(&parser);
 
-    fclose(log_file);
     return 0;
 }

@@ -22,6 +22,15 @@
 #define DIRECTORY "Dumps"
 
 
+#define ASSERT_OK(parser) \
+ON_DEBUG(\
+    do {\
+    errors err = LangVerify(parser);\
+    if (err != ERR_OK) {\
+        LangDump_file(parser, err, __FILE__, __LINE__, __func__);\
+        assert(false);}\
+    } while(false)\
+)
 
 
 
@@ -34,3 +43,5 @@ const char* ErrCode(errors err);
 void RecOutputFull(Node_t* node, VarTable* vars, FILE* file);
 
 void RecOutputMin(Node_t* node, VarTable* vars, FILE* file);
+
+void DumpTokens(Parser* parser, FILE* log_file);

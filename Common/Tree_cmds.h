@@ -2,7 +2,11 @@
 
 #include "../my_lib.h"
 
-#ifdef DIFF_DEBUG
+//--------------------------------------------- MACROSES --------------------------------
+
+#define LANG_DEBUG
+
+#ifdef LANG_DEBUG
 #define ON_DEBUG(...) __VA_ARGS__
 #else
 #define ON_DEBUG(...)
@@ -24,26 +28,9 @@
 #define MAX_TREE_NODES 1000
 #define READ_FILE "code.txt"
 
-#define ASSERT_OK(parser) \
-ON_DEBUG(\
-    do {\
-    errors err = LangVerify(parser);\
-    if (err != ERR_OK) {\
-        LangDump_file(parser, err, __FILE__, __LINE__, __func__);\
-        assert(false);}\
-    } while(false)\
-)
+//----------------------------------------- ENUMS/STRUCTS/GLOBALS/TYPEDEFS ----------------------------------------
 
 typedef double var_t;
-
-
-struct VarTable {
-    char** names;
-    size_t size;
-    size_t capacity;
-};
-
-enum node_type {NUM = 1, VAR = 2, OP = 3};
 
 
 enum errors {
@@ -57,6 +44,8 @@ enum errors {
     ERR_NOT_DESTROYED = 7,
     ERR_WRONG_CAPACITY = 8
 };
+
+enum node_type {NUM = 1, VAR = 2, OP = 3};
 
 //---------------- OP TYPE ------------
 
@@ -139,35 +128,6 @@ struct op_info {
     op_priority prio;
 };
 
-struct un_val {
-    node_type type;
-
-    double num;
-    ssize_t index;
-    op_type op;
-};
-
-struct Node_t {
-    Node_t* parent;
-
-    un_val val;
-
-    Node_t* left_son;
-    Node_t* right_son;
-};
-
-struct Parser {
-    char* buffer;
-
-    Node_t** tokens;
-    size_t num_tokens;
-
-    size_t pos;
-
-    VarTable vars;
-    Node_t* root;
-};
-
 static const op_info OP_TABLE[] = {
     {NO_OP,     ""                            },
     {ADD,       "+"                           },
@@ -226,6 +186,44 @@ static const op_info OP_TABLE[] = {
     {OP_RET,    "cum"                         }
 };
 
+//-------------------------------------------------
+
+struct un_val {
+    node_type type;
+
+    double num;
+    ssize_t index;
+    op_type op;
+};
+
+struct Node_t {
+    Node_t* parent;
+
+    un_val val;
+
+    Node_t* left_son;
+    Node_t* right_son;
+};
+
+struct VarTable {
+    char** names;
+    size_t size;
+    size_t capacity;
+};
+
+struct Parser {
+    char* buffer;
+
+    Node_t** tokens;
+    size_t num_tokens;
+
+    size_t pos;
+
+    VarTable vars;
+    Node_t* root;
+};
+
+//------------------------------------------- FUNCTIONS DECLARATION --------------------------------
 
 errors VarTableInit(VarTable* table, size_t capacity);
 

@@ -6,11 +6,11 @@ void LangDump_file(Parser* parser, errors err_code, const char* file, int line, 
     my_assert_tell(log_file != NULL, "Open-file err",);
 
     fprintf(log_file, "<pre>\n");
-    fprintf(log_file, "========================================\n");
-    fprintf(log_file, "LANG DUMP\n");
+    fprintf(log_file, "############################## LANG DUMP ##############################\n");
     fprintf(log_file, "Error code: %d (%s)\n", err_code, ErrCode(err_code));
     fprintf(log_file, "Called from: %s() at %s:%d\n\n", func, file, line);
 
+    fprintf(log_file, "========== DUMP VAR_TABLE =========\n");
     fprintf(log_file, "capacity = %d\n", parser->vars.capacity);
     fprintf(log_file, "size = %d\n", parser->vars.size);
     fprintf(log_file, "vars [%p]\n{\n", parser->vars.names);
@@ -21,16 +21,54 @@ void LangDump_file(Parser* parser, errors err_code, const char* file, int line, 
 
     fprintf(log_file, "\npointer to root: %p\npointer to VarTable: %p\npointer to array with var names: %p "
                     "\nVarTable capacity: %zu\nnum_of_vars: %zu\";\n",
-            parser->root, parser->vars, parser->vars.names, parser->vars.capacity, parser->vars.size);
+            parser->root, &parser->vars, parser->vars.names, parser->vars.capacity, parser->vars.size);
 
-    fprintf(log_file, "\nCurrent node: [%p]\n", (void*)parser->root);
-    fprintf(log_file, "========================================\n");
+
+    DumpTokens(parser, log_file);
+
+    fprintf(log_file, "\nCurrent root: [%p]\n", (void*)parser->root);
+
+    
     fprintf(log_file, "</pre>\n");
 
     TreeDumpGraph(parser->root, &parser->vars, "In LangDump_file");
     fprintf(log_file, "<img src=\"graph.png\">\n<hr>\n");
 
     fclose(log_file);
+}
+
+void DumpTokens(Parser* parser, FILE* log_file) {
+    my_assert(parser,);
+    my_assert(log_file,);
+
+    fprintf(log_file, "\n=========== DUMP TOKENS ==========\n");
+    fprintf(log_file, "Pointer to tokens: %p, num_tokens: %zu\n", parser->tokens, parser->num_tokens);
+
+    for (size_t i = 0; i < parser->num_tokens; i++) {
+        fprintf(log_file, "[%zu] ", i);
+
+        switch(parser->tokens[i]->val.type) {
+
+            case NUM:
+                fprintf(log_file, "NUM (\"%lg\") - %p\n", parser->tokens[i]->val.num, parser->tokens[i]);
+                break;
+            
+            case VAR:
+                fprintf(log_file, "VAR (%zu: \"%s\") - %p\n", 
+                        parser->tokens[i]->val.index, parser->vars.names[parser->tokens[i]->val.index], parser->tokens[i]);
+                break;
+
+            case OP:
+                fprintf(log_file, "OP (\"%s\") - %p\n", 
+                        OP_TABLE[find_op_by_type(parser->tokens[i]->val.op)].name, parser->tokens[i]);
+                break;
+            
+            default:
+                fprintf(log_file, "UNKNOWN TYPE OF NODE");
+                CHECK_POINT
+                break;
+        }
+    }
 }
 
 void TreeDumpGraph(Node_t* root, VarTable* vars, const char* reason) {

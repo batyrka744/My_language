@@ -1,0 +1,56 @@
+digraph Tree {
+	rankdir=TB;
+	node [style=filled, fillcolor="#00FFFF"];
+
+	labelloc="t";
+	labeljust="l";
+	label="Dump: In LangDump_file 
+pointer to root: 000002BA01C47790 | pointer to VarTable: 000000D4F8BFFA50 | pointer to array with var names: 000002BA01C39720 | VarTable capacity: 10 | num_of_vars: 2";
+	fontsize=16;
+
+	node000002BA01C47790 [shape=invtriangle, fillcolor="#BA55D3", label=" next_door"];
+	node000002BA01C47790 -> node000002BA01C47C10 [color="#B22222"];
+	node000002BA01C47C10 [shape=invtriangle, fillcolor="#BA55D3", label=" next_door"];
+	node000002BA01C47C10 -> node000002BA01C473D0 [color="#B22222"];
+	node000002BA01C473D0 [shape=invtriangle, fillcolor="#BA55D3", label=" next_door"];
+	node000002BA01C473D0 -> node000002BA01C47E10 [color="#B22222"];
+	node000002BA01C47E10 [shape=invtriangle, fillcolor="#BA55D3", label=" slap"];
+	node000002BA01C47E10 -> node000002BA01C47450 [color="#B22222"];
+	node000002BA01C47450 [shape=square, fillcolor = "#FFFF00", label=" x"];
+	node000002BA01C47E10 -> node000002BA01C47950 [color="#2E8B57"];
+	node000002BA01C47950 [shape=circle, label=" 5"];
+	node000002BA01C473D0 -> node000002BA01C47750 [color="#2E8B57"];
+	node000002BA01C47750 [shape=invtriangle, fillcolor="#BA55D3", label=" sucking"];
+	node000002BA01C47750 -> node000002BA01C474D0 [color="#B22222"];
+	node000002BA01C474D0 [shape=square, fillcolor = "#FFFF00", label=" y"];
+	node000002BA01C47C10 -> node000002BA01C47D10 [color="#2E8B57"];
+	node000002BA01C47D10 [shape=invtriangle, fillcolor="#BA55D3", label=" dungeon_master"];
+	node000002BA01C47D10 -> node000002BA01C47010 [color="#B22222"];
+	node000002BA01C47010 [shape=square, fillcolor = "#FFFF00", label=" x"];
+	node000002BA01C47D10 -> node000002BA01C47ED0 [color="#2E8B57"];
+	node000002BA01C47ED0 [shape=invtriangle, fillcolor="#BA55D3", label=" slap"];
+	node000002BA01C47ED0 -> node000002BA01C47990 [color="#B22222"];
+	node000002BA01C47990 [shape=square, fillcolor = "#FFFF00", label=" x"];
+	node000002BA01C47ED0 -> node000002BA01C47210 [color="#2E8B57"];
+	node000002BA01C47210 [shape=invtriangle, fillcolor="#87CEFA", label=" -"];
+	node000002BA01C47210 -> node000002BA01C47DD0 [color="#B22222"];
+	node000002BA01C47DD0 [shape=square, fillcolor = "#FFFF00", label=" x"];
+	node000002BA01C47210 -> node000002BA01C46FD0 [color="#2E8B57"];
+	node000002BA01C46FD0 [shape=circle, label=" 1"];
+	node000002BA01C47790 -> node000002BA01C47490 [color="#2E8B57"];
+	node000002BA01C47490 [shape=invtriangle, fillcolor="#BA55D3", label=" boss_of_this_gym"];
+	node000002BA01C47490 -> node000002BA01C47810 [color="#B22222"];
+	node000002BA01C47810 [shape=square, fillcolor = "#FFFF00", label=" y"];
+	node000002BA01C47490 -> node000002BA01C47A50 [color="#2E8B57"];
+	node000002BA01C47A50 [shape=invtriangle, fillcolor="#BA55D3", label=" oh_yes_sir"];
+	node000002BA01C47A50 -> node000002BA01C47A10 [color="#B22222"];
+	node000002BA01C47A10 [shape=invtriangle, fillcolor="#90EE90", label=" +"];
+	node000002BA01C47A10 -> node000002BA01C47D90 [color="#B22222"];
+	node000002BA01C47D90 [shape=invtriangle, fillcolor="#FFA500", label=" *"];
+	node000002BA01C47D90 -> node000002BA01C47AD0 [color="#B22222"];
+	node000002BA01C47AD0 [shape=square, fillcolor = "#FFFF00", label=" y"];
+	node000002BA01C47D90 -> node000002BA01C470D0 [color="#2E8B57"];
+	node000002BA01C470D0 [shape=circle, label=" 2"];
+	node000002BA01C47A10 -> node000002BA01C471D0 [color="#2E8B57"];
+	node000002BA01C471D0 [shape=circle, label=" 1"];
+}

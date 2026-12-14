@@ -59,6 +59,10 @@ void destroy_project(Parser* project) {
     if (project->root != NULL)
         DestroyBranch(project->root);
 
+    free(project->tokens);
+    project->tokens = 0;
+    project->num_tokens = 0;
+
     VarTableDtor(&project->vars);
     free(project->buffer);
 }

@@ -2,16 +2,10 @@
 
 
 
-void RecReading(Parser* parser) {
-    my_assert(parser,);
+Node_t* GetGrammar(Parser* parser) {
+    ASSERT_OK(parser);
 
     parser->pos = 0;
-    parser->root = GetGrammar(parser);
-}
-
-Node_t* GetGrammar(Parser* parser) {
-    my_assert(parser, NULL);
-
     Node_t* root = NULL;
 
     while (CUR_TOK->val.type != OP || CUR_TOK->val.op != OP_END) {
@@ -27,10 +21,10 @@ Node_t* GetGrammar(Parser* parser) {
 }
 
 Node_t* GetStatement(Parser* parser) {
-    my_assert(parser, NULL);
+    ASSERT_OK(parser);
 
     if (CUR_TOK->val.type == OP) {
-        
+        return GetOp(parser);
 
     } else if (CUR_TOK->val.type == VAR) {
         Node_t* var = parser->tokens[parser->pos++];
@@ -48,7 +42,7 @@ Node_t* GetStatement(Parser* parser) {
 }
 
 Node_t* GetOp(Parser* parser) {
-    my_assert(parser, NULL);
+    ASSERT_OK(parser);
 
     switch(parser->tokens[parser->pos++]->val.op) {
 
@@ -117,11 +111,11 @@ Node_t* GetOp(Parser* parser) {
 }
 
 Node_t* GetExpression(Parser* parser) {
-    my_assert(parser, NULL);
+    ASSERT_OK(parser);
 
     Node_t* val = GetTerm(parser);
 
-    while (CUR_TOK->val.type == OP && (CUR_TOK->val.op == MUL || CUR_TOK->val.op == DIV)) {
+    while (CUR_TOK->val.type == OP && (CUR_TOK->val.op == ADD || CUR_TOK->val.op == SUB)) {
         op_type op = CUR_TOK->val.op;
         parser->pos++;
 
@@ -136,7 +130,7 @@ Node_t* GetExpression(Parser* parser) {
 }
 
 Node_t* GetTerm(Parser* parser) {
-    my_assert(parser, NULL);
+    ASSERT_OK(parser);
 
     Node_t* val = GetPower(parser);
     while (CUR_TOK->val.type == OP && (CUR_TOK->val.op == MUL || CUR_TOK->val.op == DIV)) {
@@ -159,10 +153,10 @@ Node_t* GetTerm(Parser* parser) {
 }
 
 Node_t* GetPower(Parser* parser) {
-    my_assert(parser, NULL);
+    ASSERT_OK(parser);
 
     Node_t* val = GetPrimary(parser);
-    while (CUR_TOK->val.type == OP || CUR_TOK->val.op == POWER) {
+    while (CUR_TOK->val.type == OP && CUR_TOK->val.op == POWER) {
         parser->pos++;
 
         Node_t* val2 = GetPrimary(parser);
@@ -173,14 +167,14 @@ Node_t* GetPower(Parser* parser) {
 }
 
 Node_t* GetPrimary(Parser* parser) {
-    my_assert(parser, NULL);
+    ASSERT_OK(parser);
 
     if (CUR_TOK->val.op == OP_LPAREN) {
 
         parser->pos++;
         Node_t* val = GetExpression(parser);
 
-        if (CUR_TOK->val.op != OP_RPAREN || CUR_TOK->val.type == OP)
+        if (CUR_TOK->val.op != OP_RPAREN || CUR_TOK->val.type != OP)
             SyntaxError();
 
         parser->pos++;
@@ -205,7 +199,7 @@ Node_t* GetPrimary(Parser* parser) {
 }
 
 Node_t* GetFunc(Parser* parser) {
-    my_assert(parser,);
+    ASSERT_OK(parser);
 
     Node_t* node = parser->tokens[parser->pos++];
     if (CUR_TOK->val.op == OP_LPAREN) {
@@ -214,7 +208,7 @@ Node_t* GetFunc(Parser* parser) {
         node->left_son = left;
         left->parent = node;
     }
-    if (CUR_TOK->val.op != OP_RPAREN || CUR_TOK->val.type == OP) {
+    if (CUR_TOK->val.op != OP_RPAREN || CUR_TOK->val.type != OP) {
         SyntaxError();
     }
         

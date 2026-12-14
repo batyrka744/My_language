@@ -18,7 +18,7 @@ size_t FindVar(VarTable* vars,  const char* name) {
 
 
 void CreateLex(Parser* parser) {
-    my_assert(parser,);
+    ASSERT_OK(parser);
 
     while (parser->buffer[parser->pos] != '\0') {
 
@@ -46,7 +46,7 @@ void CreateLex(Parser* parser) {
 }
 
 void ParseDigit(Parser* parser) {
-    my_assert(parser,);
+    ASSERT_OK(parser);
 
     char* end_ptr = NULL;
     var_t val = strtod(parser->buffer + parser->pos, &end_ptr);
@@ -56,7 +56,7 @@ void ParseDigit(Parser* parser) {
 }
 
 void ParseChars(Parser* parser) {
-    my_assert(parser,);
+    ASSERT_OK(parser);
 
     if (isalpha(parser->buffer[parser->pos]) || parser->buffer[parser->pos] == '_') {
 
@@ -92,49 +92,8 @@ void ParseChars(Parser* parser) {
 }
 
 void PushToken(Parser* parser, Node_t* node) {
-    my_assert(parser,);
+    ASSERT_OK(parser);
     my_assert(node,);
 
     parser->tokens[parser->num_tokens++] = node;
-}
-
-void DestroyTokens(Parser* parser) {
-    my_assert(parser,);
-
-    free(parser->tokens);
-    parser->tokens = 0;
-    parser->num_tokens = 0;
-}
-
-void DumpTokens(Parser* parser, FILE* log_file) {
-    my_assert(parser,);
-    my_assert(log_file,);
-
-    fprintf(log_file, "Poшnter to tokens: %p, num_tokens: %zu\n", parser->tokens, parser->num_tokens);
-
-    for (size_t i = 0; i < parser->num_tokens; i++) {
-        fprintf(log_file, "[%zu] ", i);
-
-        switch(parser->tokens[i]->val.type) {
-
-            case NUM:
-                fprintf(log_file, "NUM (\"%lg\") - %p\n", parser->tokens[i]->val.num, parser->tokens[i]);
-                break;
-            
-            case VAR:
-                fprintf(log_file, "VAR (%zu: \"%s\") - %p\n", 
-                        parser->tokens[i]->val.index, parser->vars.names[parser->tokens[i]->val.index], parser->tokens[i]);
-                break;
-
-            case OP:
-                fprintf(log_file, "OP (\"%s\") - %p\n", 
-                        OP_TABLE[find_op_by_type(parser->tokens[i]->val.op)].name, parser->tokens[i]);
-                break;
-            
-            default:
-                fprintf(log_file, "UNKNOWN TYPE OF NODE");
-                CHECK_POINT
-                break;
-        }
-    }
 }

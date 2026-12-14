@@ -1,14 +1,11 @@
 #pragma once
 
 #include "../Common/Tree_cmds.h"
+#include "../Common/Lang_dump.h"
 
 
-
-#define MAX_CHARS 100000
 
 void PushToken(Parser* parser, Node_t* node);
-
-void DestroyTokens(Parser* parser);
 
 void DumpTokens(Parser* parser, FILE* log_file);
 
