@@ -2,37 +2,37 @@
 
 
 
-void RecReading(Parser* project) {
-    my_assert(project,);
+void RecReading(Parser* parser) {
+    my_assert(parser,);
 
-    project->pos = 0;
-    project->root = GetGrammar(project);
+    parser->pos = 0;
+    parser->root = GetGrammar(parser);
 }
 
-Node_t* GetGrammar(Parser* project) {
-    my_assert(project, NULL);
+Node_t* GetGrammar(Parser* parser) {
+    my_assert(parser, NULL);
 
-    Node_t* val = GetExpression(project);
+    Node_t* val = GetExpression(parser);
 
-    /*if (project->buffer[project->pos] != '$')
+    /*if (parser->buffer[parser->pos] != '$')
         SyntaxError();*/
 
-    project->pos++;
+    parser->pos++;
     return val;
 }
 
-Node_t* GetExpression(Parser* project) {
-    my_assert(project, NULL);
+Node_t* GetExpression(Parser* parser) {
+    my_assert(parser, NULL);
 
-    Node_t* val = GetTerm(project);
+    Node_t* val = GetTerm(parser);
 
-    while (project->buffer[project->pos] == '+' || project->buffer[project->pos] == '-') {
-        char op = project->buffer[project->pos];
-        project->pos++;
+    while (CUR_TOK->val.type == OP && (CUR_TOK->val.op == MUL || CUR_TOK->val.op == DIV)) {
+        op_type op = CUR_TOK->val.op;
+        parser->pos++;
 
-        Node_t* val2 = GetTerm(project);
+        Node_t* val2 = GetTerm(parser);
 
-        if (op == '+')
+        if (op == ADD)
             val = _ADD(val, val2);
         else
             val = _SUB(val, val2);
@@ -40,17 +40,17 @@ Node_t* GetExpression(Parser* project) {
     return val;
 }
 
-Node_t* GetTerm(Parser* project) {
-    my_assert(project, NULL);
+Node_t* GetTerm(Parser* parser) {
+    my_assert(parser, NULL);
 
-    Node_t* val = GetPower(project);
-    while (project->buffer[project->pos] == '*' || project->buffer[project->pos] == '/') {
-        char op = project->buffer[project->pos];
-        project->pos++;
+    Node_t* val = GetPower(parser);
+    while (CUR_TOK->val.type == OP && (CUR_TOK->val.op == MUL || CUR_TOK->val.op == DIV)) {
+        op_type op = CUR_TOK->val.op;
+        parser->pos++;
 
-        Node_t* val2 = GetPower(project);
+        Node_t* val2 = GetPower(parser);
         
-        if (op == '*')
+        if (op == MUL)
             val = _MUL(val, val2);
         else { 
             if (val2->val.type == NUM && val2->val.num == 0) {
@@ -63,120 +63,67 @@ Node_t* GetTerm(Parser* project) {
     return val;
 }
 
-Node_t* GetPower(Parser* project) {
-    my_assert(project, NULL);
+Node_t* GetPower(Parser* parser) {
+    my_assert(parser, NULL);
 
-    Node_t* val = GetPrimary(project);
-    while (project->buffer[project->pos] == '^') {
-        //char op = project->buffer[project->pos];
-        project->pos++;
+    Node_t* val = GetPrimary(parser);
+    while (CUR_TOK->val.type == OP || CUR_TOK->val.op == POWER) {
+        parser->pos++;
 
-        Node_t* val2 = GetPrimary(project);
+        Node_t* val2 = GetPrimary(parser);
         
         val = NewOp(POWER, val, val2);
     }
     return val;
 }
 
-Node_t* GetPrimary(Parser* project) {
-    my_assert(project, NULL);
+Node_t* GetPrimary(Parser* parser) {
+    my_assert(parser, NULL);
 
-    if (project->buffer[project->pos] == '(') {
+    if (CUR_TOK->val.op == OP_LPAREN) {
 
-        project->pos++;
-        Node_t* val = GetExpression(project);
+        parser->pos++;
+        Node_t* val = GetExpression(parser);
 
-        if (project->buffer[project->pos] != ')')
+        if (CUR_TOK->val.op != OP_RPAREN || CUR_TOK->val.type == OP)
             SyntaxError();
 
-        project->pos++;
+        parser->pos++;
         return val;
     }
 
-    if (project->buffer[project->pos] == '-') {
-        project->pos++;
-        return _MUL(_NUM(-1), GetPrimary(project));
+    if (CUR_TOK->val.type == OP && CUR_TOK->val.op == SUB) {
+        parser->pos++;
+        return _MUL(_NUM(-1), GetPrimary(parser));
     }
     
-    if (isalpha(project->buffer[project->pos]) || project->buffer[project->pos] == '_')
-        return GetVarOrFunc(project);
+    if (CUR_TOK->val.type == NUM || CUR_TOK->val.type == VAR) {
+        return parser->tokens[parser->pos++];
+    }
 
-    return GetNumber(project);
-}
-
-Node_t* GetNumber(Parser* project) {
-    my_assert(project, NULL);
-
-    var_t val = 0;
+    if (CUR_TOK->val.type == OP) {
+        return GetFunc(parser);
+    }
     
-    int old_p = project->pos;
-    int points = 0;
-    int k = 10;
-
-    while (('0' <= project->buffer[project->pos] && project->buffer[project->pos] <= '9') || 
-            (points < 2 && project->buffer[project->pos] == '.')) {
-
-        if ((points < 2 && project->buffer[project->pos] == '.')) {
-            points++;
-            continue;
-
-        } else if (points == 0) {
-            val = val*10  + project->buffer[project->pos] - '0';
-            project->pos++;
-
-        } else  {
-            val = val + (project->buffer[project->pos] - '0') / k;
-            k *= 10;
-        }
-    }
-
-    if (project->pos == old_p)
-        SyntaxError();
-
-    return _NUM(val);
+    SyntaxError();
+    return NULL;
 }
 
-Node_t* GetVarOrFunc(Parser* project) {
-    my_assert(project, NULL);
+Node_t* GetFunc(Parser* parser) {
+    my_assert(parser,);
 
-    char name[LEN] = "";
-
-    ReadWord(project, name);
-
-    if (project->buffer[project->pos] != '(') 
-        return _VAR(name, &project->vars);
-    
-    project->pos++;
-
-    Node_t* left = GetExpression(project);
-    Node_t* right = NULL;
-
-    if (project->buffer[project->pos] == ',') {
-        project->pos++;
-        right = GetExpression(project);
+    Node_t* node = parser->tokens[parser->pos++];
+    if (CUR_TOK->val.op == OP_LPAREN) {
+        parser->pos++;
+        Node_t* left = GetExpression(parser);
+        node->left_son = left;
+        left->parent = node;
     }
-
-    if (project->buffer[project->pos] != ')')
+    if (CUR_TOK->val.op != OP_RPAREN || CUR_TOK->val.type == OP) {
         SyntaxError();
-
-    project->pos++;
-    ssize_t founded = find_op_by_name(name);
-    my_assert(founded >= 0, NULL);
-
-    return NewOp(OP_TABLE[founded].type, left, right);
-}
-
-void ReadWord(Parser* project, char* str) {
-    my_assert(project,);
-    my_assert(str,);
-
-    if (!isalpha(project->buffer[project->pos]) && project->buffer[project->pos] != '_')
-        SyntaxError();
-
-    for (size_t i = 0; isalnum(project->buffer[project->pos]) || project->buffer[project->pos] == '_'; i++) {
-        str[i] = project->buffer[project->pos];
-        project->pos++;
     }
+        
+    return node;
 }
 
 void SyntaxError() {

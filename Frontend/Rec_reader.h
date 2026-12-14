@@ -1,26 +1,27 @@
 #include "../Common/Tree_cmds.h"
 
+#define CUR_TOK parser->tokens[parser->pos]
 #define ERROR printf(RED "Syntax error in %s:%d: \n" RESET, __FILE__, __LINE__);
 
 
 
-void RecReading(Parser* project);
+void RecReading(Parser* parser);
 
-Node_t* GetGrammar(Parser* project);
+Node_t* GetGrammar(Parser* parser);
 
-Node_t* GetExpression(Parser* project);
+Node_t* GetExpression(Parser* parser);
 
-Node_t* GetTerm(Parser* project);
+Node_t* GetTerm(Parser* parser);
 
-Node_t* GetPower(Parser* project);
+Node_t* GetPower(Parser* parser);
 
-Node_t* GetPrimary(Parser* project);
+Node_t* GetPrimary(Parser* parser);
 
-Node_t* GetNumber(Parser* project);
+Node_t* GetNumber(Parser* parser);
 
-Node_t* GetVarOrFunc(Parser* project);
+Node_t* GetVarOrFunc(Parser* parser);
 
-void ReadWord(Parser* project, char* str);
+void ReadWord(Parser* parser, char* str);
 
 void SyntaxError();
 
