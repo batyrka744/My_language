@@ -12,13 +12,108 @@ void RecReading(Parser* parser) {
 Node_t* GetGrammar(Parser* parser) {
     my_assert(parser, NULL);
 
-    Node_t* val = GetExpression(parser);
+    Node_t* root = NULL;
 
-    /*if (parser->buffer[parser->pos] != '$')
-        SyntaxError();*/
+    while (CUR_TOK->val.type != OP || CUR_TOK->val.op != OP_END) {
+        Node_t* node = GetStatement(parser);
+        if (root == NULL)
+            root = node;
+        else
+            root = NewOp(OP_SEMI, root, node);
+    }
+    EXCEPT_OP(OP_END);
+    
+    return root;
+}
 
-    parser->pos++;
-    return val;
+Node_t* GetStatement(Parser* parser) {
+    my_assert(parser, NULL);
+
+    if (CUR_TOK->val.type == OP) {
+        
+
+    } else if (CUR_TOK->val.type == VAR) {
+        Node_t* var = parser->tokens[parser->pos++];
+
+        EXCEPT_OP(OP_ASSIGN);
+        Node_t* expr = GetExpression(parser);
+
+        EXCEPT_OP(OP_SEMI);
+
+        return NewOp(OP_ASSIGN, var, expr);
+    }
+
+    SyntaxError();
+    return NULL;
+}
+
+Node_t* GetOp(Parser* parser) {
+    my_assert(parser, NULL);
+
+    switch(parser->tokens[parser->pos++]->val.op) {
+
+        case OP_IF: {
+            EXCEPT_OP(OP_LPAREN);
+            Node_t* condition = GetExpression(parser);
+            EXCEPT_OP(OP_RPAREN);
+
+            EXCEPT_OP(OP_LBRACE);
+            Node_t* body = GetStatement(parser);
+            EXCEPT_OP(OP_RBRACE);
+
+            return NewOp(OP_IF, condition, body);
+        }
+
+        case OP_WHILE: {
+            EXCEPT_OP(OP_LPAREN);
+            Node_t* condition = GetExpression(parser);
+            EXCEPT_OP(OP_RPAREN);
+
+            EXCEPT_OP(OP_LBRACE);
+            Node_t* body = GetStatement(parser);
+            EXCEPT_OP(OP_RBRACE);
+
+            return NewOp(OP_WHILE, condition, body);
+        }
+
+        case OP_IN: {
+            EXCEPT_OP(OP_LPAREN);
+            if (CUR_TOK->val.type != VAR) {
+                SyntaxError();
+            }
+            Node_t* var = parser->tokens[parser->pos++];
+
+            EXCEPT_OP(OP_RPAREN);
+            EXCEPT_OP(OP_SEMI);
+
+            return NewOp(OP_IN, var, NULL);
+        }
+
+        case OP_OUT: {
+            EXCEPT_OP(OP_LPAREN);
+            Node_t* expr = GetExpression(parser);
+
+            EXCEPT_OP(OP_RPAREN);
+            EXCEPT_OP(OP_SEMI);
+
+            return NewOp(OP_OUT, expr, NULL);
+        }
+
+        case OP_DOUBLE: {
+            Node_t* var = parser->tokens[parser->pos++];
+            EXCEPT_OP(OP_ASSIGN);
+            Node_t* expr = GetExpression(parser);
+
+            EXCEPT_OP(OP_SEMI);
+
+            return NewOp(OP_DOUBLE, var, expr);
+        }
+        
+        default:
+            printf(YELLOW "Compilier doesn't know thi syntax yet\n" RESET);
+            return NULL;
+    }
+    return NULL;
 }
 
 Node_t* GetExpression(Parser* parser) {
