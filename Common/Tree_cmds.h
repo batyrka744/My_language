@@ -1,0 +1,274 @@
+#pragma once
+
+#include "../my_lib.h"
+
+#ifdef DIFF_DEBUG
+#define ON_DEBUG(...) __VA_ARGS__
+#else
+#define ON_DEBUG(...)
+#endif
+
+#define _NUM(val) NewNum(val)
+#define _0 NewNum(0)
+#define _1 NewNum(1)
+
+#define _VAR(name, vars) NewVar(name, vars)
+
+#define _ADD(L, R) NewOp(ADD, L, R)
+#define _SUB(L, R) NewOp(SUB, L, R)
+#define _MUL(L, R) NewOp(MUL, L, R)
+#define _DIV(L, R) NewOp(DIV, L, R)
+
+#define LEN 256
+#define NOT_FOUNDED -1
+#define MAX_TREE_NODES 1000
+#define READ_FILE "code.txt"
+
+#define ASSERT_OK(root, vars) \
+ON_DEBUG(\
+    do {\
+    errors err = TreeVerify(root, vars);\
+    if (err != ERR_OK) {\
+        DiffDump_file(root, vars, err, __FILE__, __LINE__, __func__);\
+        assert(0);}\
+    } while(0)\
+)
+
+typedef double var_t;
+
+
+struct VarTable {
+    char** names;
+    size_t size;
+    size_t capacity;
+};
+
+enum node_type {NUM = 1, VAR = 2, OP = 3};
+
+
+enum errors {
+    ERR_OK = 0, 
+    ERR_NULL_PTR = 1, 
+    ERR_NO_MEMORY = 2, 
+    ERR_TREE_CYCLE = 3, 
+    ERR_INVALID_CHILDREN = 4,
+    ERR_BAD_VAR_IDX = 5,
+    ERR_UNKNOWN_NODE_TYPE = 6
+};
+
+//---------------- OP TYPE ------------
+
+enum op_priority {
+    PRIO_NONE = 0,
+    PRIO_ADD = 1,
+    PRIO_MUL = 2,
+    PRIO_POW = 3,
+    PRIO_FUNC = 4
+};
+
+enum op_type {
+    NO_OP = 0, 
+
+    ADD = 1, 
+    SUB = 2, 
+    MUL = 3, 
+    DIV = 4, 
+
+    SQRT = 5,
+    POWER = 6,
+    LN = 7,
+    LOG = 8,
+
+    FACT = 9,
+    SGN = 10,
+    ABS = 11,
+
+    SIN = 12,
+    COS = 13,
+    TG = 14,
+    CTG = 15,
+
+    ARCSIN = 16, 
+    ARCCOS = 17,
+    ARCTG = 18,
+    ARCCTG = 19,
+
+    SH = 20,
+    CH = 21,
+    TH = 22,
+    CTH = 23,
+
+    ARCSH = 24,
+    ARCCH = 25,
+    ARCTH = 26,
+    ARCCTH = 27,
+
+    MOD = 28,
+
+    OP_IF = 29,
+    OP_WHILE = 30,
+    OP_ASSIGN = 31,
+    OP_IN = 32,
+    OP_OUT = 33,
+
+    OP_LPAREN = 34,
+    OP_RPAREN = 35,
+    OP_LBRACE = 36,
+    OP_RBRACE = 37,
+    OP_SEMI = 38,
+    OP_END = 39,
+    OP_300 = 40,
+
+    OP_ELSE = 41,
+    OP_BREAK = 42,
+    OP_DOUBLE = 43,
+    OP_FUNC = 44,
+    OP_MAIN = 45,
+    OP_CALL = 46,
+    OP_RET = 47
+};
+
+struct op_info {
+    op_type type;
+
+    const char* name;
+    const char* tex;
+    
+    op_priority prio;
+};
+
+struct un_val {
+    node_type type;
+
+    double num;
+    ssize_t index;
+    op_type op;
+};
+
+struct Node_t {
+    Node_t* parent;
+
+    un_val val;
+
+    Node_t* left_son;
+    Node_t* right_son;
+};
+
+struct Parser {
+    char* buffer;
+
+    Node_t** tokens;
+    size_t num_tokens;
+
+    size_t pos;
+
+    VarTable vars;
+    Node_t* root;
+};
+
+static const op_info OP_TABLE[] = {
+    {NO_OP,     ""                            },
+    {ADD,       "+"                           },
+    {SUB,       "-"                           },
+    {MUL,       "*"                           },
+    {DIV,       "/"                           },
+    {SQRT,      "anal"                        },
+    {POWER,     "dick"                        },
+
+    {LN,        "ln"                          },
+    {LOG,       "log"                         },
+    {FACT,      "fact"                        },
+    {SGN,       "sgn"                         },
+    {ABS,       "abs"                         },
+
+    {SIN,       "flex"                        },
+    {COS,       "pose"                        }, 
+    {TG,        "tg"                          },
+    {CTG,       "ctg"                         },
+    {ARCSIN,    "arcsin"                      },
+    {ARCCOS,    "arccos"                      },
+    {ARCTG,     "arctg"                       },
+    {ARCCTG,    "arcctg"                      },
+
+    {SH,        "sh"                          },
+    {CH,        "ch"                          },
+    {TH,        "th"                          },
+    {CTH,       "cth"                         },
+    {ARCSH,     "arcsh"                       },
+    {ARCCH,     "arcch"                       },
+    {ARCTH,     "arcth"                       },
+    {ARCCTH,    "arccth"                      },
+
+    {MOD,       "mod"                         },  
+
+    {OP_IF,     "boss_of_this_gym"            },
+    {OP_WHILE,  "dungeon_master"              },
+    {OP_ASSIGN, "slap"                        },
+    {OP_IN,     "sucking"                     },
+    {OP_OUT,    "oh_yes_sir"                  },
+
+    {OP_LPAREN, "("                           },
+    {OP_RPAREN, ")"                           },
+    {OP_LBRACE, "enter_club"                  },
+    {OP_RBRACE, "two_blocks_down"             },
+    {OP_SEMI,   "next_door"                   },
+    {OP_END,    "$"                           },
+    {OP_300,    "bucks_300"                   },
+
+    {OP_ELSE,   "fuck_you"                    },
+    {OP_BREAK,  "fisting_ass"                 },
+    {OP_DOUBLE, "fucking_slaves"              },
+    {OP_MAIN,   "amazing_sex"                 },
+    {OP_FUNC,   "deep_dark_fantasy"           },
+    {OP_CALL,   "stick_your_fingers_in_my_ass"},
+    {OP_RET,    "cum"                         }
+};
+
+
+errors VarTableInit(VarTable* table, size_t capacity);
+
+errors VarTableDtor(VarTable* table);
+
+errors AddVar(VarTable* table, const char* name, ssize_t* index);
+
+Node_t* NewNode(un_val value, Node_t* left, Node_t* right);
+
+Node_t* NewNum(double num);
+
+Node_t* NewOp(op_type op, Node_t* left, Node_t* right);
+
+Node_t* NewVar(const char* name, VarTable* vars);
+
+errors DeleteNode(Node_t* node);
+
+errors DestroyBranch(Node_t* node);
+
+errors NodeVerify(const Node_t* node, const VarTable* vars, size_t* visited);
+
+errors TreeVerify(const Node_t* root, const VarTable* vars);
+
+ssize_t find_op_by_type(op_type type);
+
+ssize_t find_op_by_name(const char* name);
+
+Node_t* ReplaceWithSon(Node_t* node, Node_t* alive, bool* changed);
+
+Node_t* ReplaceWithNum(Node_t* node, double num, bool* changed);
+
+Node_t* SimpleOp(Node_t* node, bool* changed);
+
+Node_t* ConstFold(Node_t* node, bool* changed);
+
+Node_t* Simplify(Node_t* root, VarTable* vars, FILE* tex_file);
+
+Node_t* SimplifyNode(Node_t* node, bool* changed);
+
+double CountOpTree(const Node_t* node, ssize_t var_idx, double x0);
+
+double CountVal(const Node_t* node, ssize_t var_idx, double x0);
+
+void init_project(Parser* project);
+
+void destroy_project(Parser* project);
+
+char* ReadFromFile(const char* name, size_t* out_size);
