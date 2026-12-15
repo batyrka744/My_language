@@ -5,6 +5,7 @@
 
 
 int main() {
+    srand(time(NULL));
     
     Parser parser = {0};
     init_project(&parser);

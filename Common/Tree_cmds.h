@@ -121,11 +121,7 @@ enum op_type {
 
 struct op_info {
     op_type type;
-
     const char* name;
-    const char* tex;
-    
-    op_priority prio;
 };
 
 static const op_info OP_TABLE[] = {
@@ -221,6 +217,8 @@ struct Parser {
 
     VarTable vars;
     Node_t* root;
+
+    bool has_error;
 };
 
 //------------------------------------------- FUNCTIONS DECLARATION --------------------------------
@@ -272,3 +270,5 @@ void init_project(Parser* project);
 void destroy_project(Parser* project);
 
 char* ReadFromFile(const char* name, size_t* out_size);
+
+size_t FindVar(VarTable* vars,  const char* name);

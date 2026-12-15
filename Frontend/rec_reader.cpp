@@ -37,14 +37,15 @@ Node_t* GetStatement(Parser* parser) {
         return NewOp(OP_ASSIGN, var, expr);
     }
 
-    SyntaxError();
+    SYN_ERROR(parser, "You can't write only number without statement");
     return NULL;
 }
 
 Node_t* GetOp(Parser* parser) {
     ASSERT_OK(parser);
 
-    switch(parser->tokens[parser->pos++]->val.op) {
+    op_type op = parser->tokens[parser->pos++]->val.op;
+    switch(op) {
 
         case OP_IF: {
             EXCEPT_OP(OP_LPAREN);
@@ -73,7 +74,7 @@ Node_t* GetOp(Parser* parser) {
         case OP_IN: {
             EXCEPT_OP(OP_LPAREN);
             if (CUR_TOK->val.type != VAR) {
-                SyntaxError();
+                SYN_ERROR(parser, "");
             }
             Node_t* var = parser->tokens[parser->pos++];
 
@@ -104,7 +105,8 @@ Node_t* GetOp(Parser* parser) {
         }
         
         default:
-            printf(YELLOW "Compilier doesn't know thi syntax yet\n" RESET);
+            if (parser->has_error == false)
+                printf(BLUE "Compilier doesn't know '%s' yet\n" RESET, OP_TABLE[find_op_by_type(op)].name);
             return NULL;
     }
     return NULL;
@@ -174,10 +176,7 @@ Node_t* GetPrimary(Parser* parser) {
         parser->pos++;
         Node_t* val = GetExpression(parser);
 
-        if (CUR_TOK->val.op != OP_RPAREN || CUR_TOK->val.type != OP)
-            SyntaxError();
-
-        parser->pos++;
+        EXCEPT_OP(OP_RPAREN);
         return val;
     }
 
@@ -194,7 +193,6 @@ Node_t* GetPrimary(Parser* parser) {
         return GetFunc(parser);
     }
     
-    SyntaxError();
     return NULL;
 }
 
@@ -208,15 +206,32 @@ Node_t* GetFunc(Parser* parser) {
         node->left_son = left;
         left->parent = node;
     }
-    if (CUR_TOK->val.op != OP_RPAREN || CUR_TOK->val.type != OP) {
-        SyntaxError();
-    }
-        
+
+    EXCEPT_OP(OP_RPAREN);
     return node;
 }
 
-void SyntaxError() {
-    printf(RED "Syntax Error\n" RESET);
-    exit(-1);
-}
+void SyntaxError(Parser* parser, const char* warning, const char* file, int line, const char* func) {
+    my_assert(parser,);
+    my_assert(file,);
+    my_assert(func,);
 
+    parser->has_error = true;
+
+    static const char* phrases[] = {
+        "WRONG DOOR! The leather club is two blocks down!",
+        "FUCK YOU! Fix your syntax, leather man!",
+        "Syntax error! That'll cost you 300 bucks.",
+        "You're clearly NOT the boss of tis gym. Check your code.",
+        "Oh shit, your code is broken."
+    };
+
+    size_t count = sizeof(phrases) / sizeof(phrases[0]);
+    
+
+    printf(RED "%s\n" RESET, phrases[rand() % count]);
+    printf(MAGENTA "%s\n", warning);
+    printf(YELLOW "At token #%zu | %s:%d (%s)\n" RESET, parser->num_tokens, file, line, func);
+    parser->pos++;
+    //exit(-1);
+}

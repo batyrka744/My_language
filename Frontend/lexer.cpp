@@ -2,21 +2,6 @@
 
 
 
-size_t FindVar(VarTable* vars,  const char* name) {
-    my_assert(vars, 404);
-    my_assert(name, 404);
-
-    for (size_t i = 0; i < vars->size; i++) {
-        if (strcmp(vars->names[i], name) == 0) 
-            return i;
-    }
-    ssize_t index = 0;
-    AddVar(vars, name, &index);
-
-    return index;
-}
-
-
 void CreateLex(Parser* parser) {
     ASSERT_OK(parser);
 
