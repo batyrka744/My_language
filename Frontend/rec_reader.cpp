@@ -52,9 +52,7 @@ Node_t* GetOp(Parser* parser) {
             Node_t* condition = GetExpression(parser);
             EXCEPT_OP(OP_RPAREN);
 
-            EXCEPT_OP(OP_LBRACE);
-            Node_t* body = GetStatement(parser);
-            EXCEPT_OP(OP_RBRACE);
+            Node_t* body = GetBlock(parser);
 
             return NewOp(OP_IF, condition, body);
         }
@@ -64,9 +62,7 @@ Node_t* GetOp(Parser* parser) {
             Node_t* condition = GetExpression(parser);
             EXCEPT_OP(OP_RPAREN);
 
-            EXCEPT_OP(OP_LBRACE);
-            Node_t* body = GetStatement(parser);
-            EXCEPT_OP(OP_RBRACE);
+            Node_t* body = GetBlock(parser);
 
             return NewOp(OP_WHILE, condition, body);
         }
@@ -110,6 +106,23 @@ Node_t* GetOp(Parser* parser) {
             return NULL;
     }
     return NULL;
+}
+
+Node_t* GetBlock(Parser* parser) {
+    ASSERT_OK(parser);
+
+    EXCEPT_OP(OP_LBRACE);
+    Node_t* root = NULL;
+
+    while (CUR_TOK->val.type != OP || CUR_TOK->val.op != OP_RBRACE) {
+        Node_t* node = GetStatement(parser);
+        if (root == NULL) 
+            root = node;
+        else
+            root = NewOp(OP_SEMI, root, node);
+    }
+    EXCEPT_OP(OP_RBRACE);
+    return root;
 }
 
 Node_t* GetExpression(Parser* parser) {

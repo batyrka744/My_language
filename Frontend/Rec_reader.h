@@ -37,6 +37,8 @@ Node_t* GetStatement(Parser* parser);
 
 Node_t* GetOp(Parser* parser);
 
+Node_t* GetBlock(Parser* parser);
+
 Node_t* GetExpression(Parser* parser);
 
 Node_t* GetTerm(Parser* parser);

@@ -10,6 +10,7 @@ int main(int argc, char* argv[]) {
     if (argc == 1)
         start_work(&ass_main, &state, before_ass);  //initialization of structs
     else {
+        CHECK_POINT
         char beginning[FILE_NAME_LENGTH] = "Tests/";
         strcat(beginning, argv[1]);
         start_work(&ass_main, &state, beginning);  //initialization of structs
@@ -87,13 +88,15 @@ int ParseLine(const char* line, AsmState* state) {
 
     int err = OK;
 
-    if (cmd->arg == ARG_NO)
+    if (cmd->arg == ARG_NO) {
         err = ParseNoArg(cmd, line + offset, state);
-    else 
+    }
+        
+    else {
         err = ParseWithArg(cmd, line + offset, state);
+    }
+        
     
-    CHECK_POINT
-    printf("%d\n", err);
     return err;
 }
 
@@ -179,7 +182,7 @@ int ParseWithArg(const CommandInfo* cmd, const char* end_of_line, AsmState* stat
             state->bytecode[state->ip + 1] = (StackElem_t)num_val;
             state->ip += 2;
 
-            return ERROR;
+            return OK;
         }
 
         if (sscanf(end_of_line, " [ %[^] \t\r\n] ]%n", reg_name, &offset) == 1) {
@@ -336,6 +339,7 @@ char* ReadFromFile(const char* name, size_t* out_size) {
     my_assert(out_size != NULL, NULL);
     my_assert(name != NULL, NULL);
 
+
     FILE* file = fopen(name, "rb");
     my_assert(file != NULL, NULL);
 
@@ -453,5 +457,5 @@ void start_work(project* ass_main, AsmState* state, const char* before_assem) {
 
 
     state->pass = FIRST_PASS; 
-    state->bytecode = (StackElem_t*)calloc(ass_main->nLines*2, sizeof(StackElem_t));
+    state->bytecode = (StackElem_t*)calloc(ass_main->nLines*2 + 1, sizeof(StackElem_t));
 }

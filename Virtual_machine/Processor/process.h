@@ -19,8 +19,8 @@
 #define NO 0
 
 
-static const char* before_ass = "../assembler/input1.txt";
-static const char* after_ass = "input2.txt";
+static const char* before_ass = "back.asm";
+static const char* after_ass = "Virtual_machine//Processor//input2.txt";
 
 
 #define STACK_DEBUG
