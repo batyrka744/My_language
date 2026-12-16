@@ -2,7 +2,11 @@
 #include "Frontend/Lexer.h"
 #include "Common/Lang_dump.h"
 #include "Common/Tree_cmds.h"
+#include "Backend/Backend.h"
 
+#include <time.h>
+
+#define ASM_FILE "back.asm"
 
 int main() {
     srand(time(NULL));
@@ -16,6 +20,7 @@ int main() {
     parser.root = GetGrammar(&parser);
     LangDump_file(&parser, ERR_OK, __FILE__, __LINE__, __func__);
 
+    CompileToAsm(&parser, ASM_FILE);
 
     destroy_project(&parser);
 

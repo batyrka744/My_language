@@ -2,6 +2,10 @@
 
 #include "../my_lib.h"
 
+#include <string.h>
+#include <stdlib.h>
+#include <sys/stat.h>
+
 //--------------------------------------------- MACROSES --------------------------------
 
 #define LANG_DEBUG

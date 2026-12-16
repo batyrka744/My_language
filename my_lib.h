@@ -2,12 +2,6 @@
 
 #include <stdio.h>
 #include <math.h>
-#include <stdlib.h>
-#include <assert.h>
-#include <string.h>
-#include <ctype.h>
-#include <sys/stat.h>
-#include <time.h>
 
 
 #ifndef STOP_ASSERTS

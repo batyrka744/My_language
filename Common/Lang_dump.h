@@ -2,6 +2,8 @@
 
 #include "Tree_cmds.h"
 
+#include <assert.h>
+
 #define LOG_FILE "Dumps/log.html"
 
 #define LIGHT_GREEN_RGB "#90EE90"
