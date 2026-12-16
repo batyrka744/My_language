@@ -55,7 +55,8 @@ void CompileOp(Node_t* node, FILE* asm_file, size_t* label_cnt) {
             break;
 
         case OP_OUT:
-            fprintf(asm_file, "PUSH [%zd]\nOUT\n", node->left_son->val.index);
+            COMP_L;
+            fprintf(asm_file, "OUT\n");
             break;
 
 
@@ -91,32 +92,32 @@ void CompileOp(Node_t* node, FILE* asm_file, size_t* label_cnt) {
 
         case OP_ASSIGN:
             COMP_R;
-            fprintf(asm_file, "POP [%zd]\n", node->right_son->val.index);
+            fprintf(asm_file, "POP [%zd]\n", node->left_son->val.index);
             break;
 
-        case OP_IF:
-            (*label_cnt)++;
+        case OP_IF: {
+            size_t id = (*label_cnt)++;
             COMP_L;
             fprintf(asm_file, "PUSH 0\n");
-            fprintf(asm_file, "JNE IF%zu\n", *label_cnt);
-
-            fprintf(asm_file, "IF%zu:\n", *label_cnt);
+            fprintf(asm_file, "JE IF_END_%zu\n", id);
             COMP_R;
+            fprintf(asm_file, "IF_END_%zu:\n", id);
+            
             break;
+        }
 
-        case OP_WHILE:
-            (*label_cnt)++;
+        case OP_WHILE: {
+            size_t id = (*label_cnt)++;
+            fprintf(asm_file, "WHILE_START_%zu:\n", id);
             COMP_L;
             fprintf(asm_file, "PUSH 0\n");
-            fprintf(asm_file, "JNE WHILE%zu\n", *label_cnt);
-
-            fprintf(asm_file, "WHILE%zu:\n", *label_cnt);
+            fprintf(asm_file, "JE WHILE_END_%zu\n", id);
             COMP_R;
-
-            COMP_L;
-            fprintf(asm_file, "PUSH 0\n");
-            fprintf(asm_file, "JNE WHILE%zu\n", *label_cnt);
+            fprintf(asm_file, "JMP WHILE_START_%zu\n", id);
+            fprintf(asm_file, "WHILE_END_%zu:\n", id);
+            
             break;
+        }
 
         case OP_SEMI:
             COMP_L;
