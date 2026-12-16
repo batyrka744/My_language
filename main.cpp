@@ -16,13 +16,11 @@ int main() {
 
     CreateLex(&parser);
 
-
     parser.root = GetGrammar(&parser);
     LangDump_file(&parser, ERR_OK, __FILE__, __LINE__, __func__);
 
     CompileToAsm(&parser, ASM_FILE);
 
     destroy_project(&parser);
-
     return 0;
 }

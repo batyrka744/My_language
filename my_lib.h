@@ -49,3 +49,5 @@ inline bool is_equal(double a, double b) {
         
     return false;
 }
+
+//(Get-Content (git ls-files *.cpp *.h)).Count  - num of lines in your project
