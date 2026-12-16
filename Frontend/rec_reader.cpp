@@ -54,6 +54,14 @@ Node_t* GetOp(Parser* parser) {
 
             Node_t* body = GetBlock(parser);
 
+            if (CUR_TOK->val.type == OP && CUR_TOK->val.op == OP_ELSE) {
+                parser->pos++;
+                Node_t* body_else = GetBlock(parser);
+                Node_t* el = NewOp(OP_ELSE, body, body_else);
+
+                return NewOp(OP_IF, condition, el);
+            } 
+
             return NewOp(OP_IF, condition, body);
         }
 
@@ -62,10 +70,20 @@ Node_t* GetOp(Parser* parser) {
             Node_t* condition = GetExpression(parser);
             EXCEPT_OP(OP_RPAREN);
 
+            parser->loop_deepth++;
             Node_t* body = GetBlock(parser);
+            parser->loop_deepth--;
 
             return NewOp(OP_WHILE, condition, body);
         }
+
+        case OP_BREAK: 
+            if (parser->loop_deepth == 0) 
+                SYN_ERROR(parser, "You can't use 'fisting_ass' outside 'dungeon_master'");
+
+            EXCEPT_OP(OP_SEMI);
+            return NewOp(OP_BREAK, NULL, NULL);
+           
 
         case OP_IN: {
             EXCEPT_OP(OP_LPAREN);
@@ -99,6 +117,10 @@ Node_t* GetOp(Parser* parser) {
 
             return NewOp(OP_DOUBLE, var, expr);
         }
+
+        case OP_ELSE:
+            SYN_ERROR(parser, "You can't use 'fuck_you' without 'boss_of_this_gym' before");
+            break;
         
         default:
             if (parser->has_error == false)

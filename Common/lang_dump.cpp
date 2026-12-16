@@ -1,6 +1,6 @@
 #include "Lang_dump.h"
 
-#define FULL_DUMP
+//#define FULL_DUMP
 
 void LangDump_file(Parser* parser, errors err_code, const char* file, int line, const char* func) {
     FILE* log_file = fopen(LOG_FILE, "w"); 

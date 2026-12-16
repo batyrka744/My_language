@@ -56,7 +56,9 @@ void ParseChars(Parser* parser) {
         ssize_t idx = find_op_by_name((const char*)word);
 
         if (idx == -1) 
-            PushToken(parser, _VAR(word, &parser->vars));
+            PushToken(parser, _VAR(word, &parser->vars)); 
+        else if (OP_TABLE[idx].type == OP_300) 
+            PushToken(parser, _NUM(300));
         else 
             PushToken(parser, NewOp(OP_TABLE[idx].type, NULL, NULL));
     }

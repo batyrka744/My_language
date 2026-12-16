@@ -222,6 +222,8 @@ struct Parser {
     VarTable vars;
     Node_t* root;
 
+    size_t loop_deepth;
+
     bool has_error;
 };
 

@@ -10,6 +10,8 @@ void init_project(Parser* project) {
     project->pos = 0;
     project->root = 0; //change
 
+    project->loop_deepth = 0;
+
     size_t file_size = 0;
     project->buffer = ReadFromFile(READ_FILE, &file_size);
     project->tokens = (Node_t**)calloc(file_size + 1, sizeof(Node_t*));
