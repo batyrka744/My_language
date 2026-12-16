@@ -22,8 +22,8 @@
 
 //--------------------------------------------- CONSTS -------------------------------------------------
 
-const char* before_ass = "../../back.asm";
-const char* after_ass = "../Processor/input2.txt";
+const char* before_ass = "Virtual_machine/Assembler/back.asm";
+const char* after_ass = "Virtual_machine/Processor/bytecode.txt";
 #define FILE_NAME_LENGTH 50
 
 #define FIRST_PASS 1

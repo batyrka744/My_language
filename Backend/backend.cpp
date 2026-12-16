@@ -101,7 +101,7 @@ void CompileOp(Node_t* node, FILE* asm_file, size_t* label_cnt, size_t cur_loop_
             fprintf(asm_file, "PUSH 0\n");
 
             if (node->right_son->val.type == OP && node->right_son->val.op == OP_ELSE) {
-                fprintf(asm_file, "JE ELSE_%zu\n", id);
+                fprintf(asm_file, "JAE ELSE_%zu\n", id);
                 CompileNode(node->right_son->left_son, asm_file, label_cnt, cur_loop_id);
                 fprintf(asm_file, "JMP IF_END%zu\n", id);
 
@@ -122,7 +122,7 @@ void CompileOp(Node_t* node, FILE* asm_file, size_t* label_cnt, size_t cur_loop_
             fprintf(asm_file, "WHILE_START_%zu:\n", id);
             COMP_L(id);
             fprintf(asm_file, "PUSH 0\n");
-            fprintf(asm_file, "JE WHILE_END_%zu\n", id);
+            fprintf(asm_file, "JAE WHILE_END_%zu\n", id);
             COMP_R(id);
             fprintf(asm_file, "JMP WHILE_START_%zu\n", id);
             fprintf(asm_file, "WHILE_END_%zu:\n", id);

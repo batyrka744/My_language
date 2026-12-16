@@ -6,7 +6,7 @@
 
 #include <time.h>
 
-#define ASM_FILE "back.asm"
+#define ASM_FILE "Virtual_machine//Assembler//back.asm"
 
 int main() {
     srand(time(NULL));

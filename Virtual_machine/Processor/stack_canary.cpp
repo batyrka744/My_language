@@ -6,8 +6,6 @@
 #include <stdlib.h>
 
 
-#define LOG_FILE "log.txt"
-
 
 /**
  * @brief initialize structure

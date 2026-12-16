@@ -14,6 +14,8 @@ const StackElem_t canary = 0xEBADA1;
 #define ON_DBG(...)
 #endif
 
+#define LOG_FILE "Dumps/stack_log.txt"
+
 #define BLACK "\x1b[30m"
 #define RED "\x1b[31m"
 #define GREEN "\x1b[32m"

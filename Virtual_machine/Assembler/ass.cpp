@@ -339,7 +339,6 @@ char* ReadFromFile(const char* name, size_t* out_size) {
     my_assert(out_size != NULL, NULL);
     my_assert(name != NULL, NULL);
 
-
     FILE* file = fopen(name, "rb");
     my_assert(file != NULL, NULL);
 

@@ -167,7 +167,7 @@ static const op_info OP_TABLE[] = {
     {OP_WHILE,  "dungeon_master"              },
     {OP_ASSIGN, "slap"                        },
     {OP_IN,     "sucking"                     },
-    {OP_OUT,    "oh_yes_sir"                  },
+    {OP_OUT,    "amazing_sex"                 },
 
     {OP_LPAREN, "("                           },
     {OP_RPAREN, ")"                           },
@@ -179,10 +179,10 @@ static const op_info OP_TABLE[] = {
 
     {OP_ELSE,   "fuck_you"                    },
     {OP_BREAK,  "fisting_ass"                 },
-    {OP_DOUBLE, "fucking_slaves"              },
-    {OP_MAIN,   "amazing_sex"                 },
-    {OP_FUNC,   "deep_dark_fantasy"           },
-    {OP_CALL,   "stick_your_fingers_in_my_ass"},
+    {OP_DOUBLE, "deep_dark_fantasy"           },
+    {OP_MAIN,   "oh_yes_sir"                  },
+    {OP_FUNC,   "fucking_slaves"              },
+    {OP_CALL,   "stick_my_fingers_in_your_ass"},
     {OP_RET,    "cum"                         }
 };
 

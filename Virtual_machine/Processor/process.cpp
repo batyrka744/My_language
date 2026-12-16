@@ -25,7 +25,7 @@ int main() {
 void ReadFromBuffer(processor* v_m) {
     my_assert(v_m != NULL,);  
 
-    FILE* file = fopen(LOG_FILE, "w");
+    FILE* file = fopen(FILE_LOG, "w");
     my_assert(file != NULL,);
 
     int command = 0;
@@ -125,7 +125,7 @@ void CodeDump(processor* v_m, FILE* file) {
  * 
  */
 void clean_file(void) {
-    fclose(fopen(LOG_FILE, "w"));
+    fclose(fopen(FILE_LOG, "w"));
 }
 
 

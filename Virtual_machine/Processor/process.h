@@ -7,7 +7,6 @@
 //----------------------------------------------- CONSTS -----------------------------------------------
 
 #define COMMAND_LENGTH 64
-#define LOG_FILE "code_log.txt"
 #define STACK_CAPACITY 10
 #define RECURSION_DEEPTH 10
 #define MAX_MEMORY_SIZE 5000
@@ -18,9 +17,10 @@
 #define YES 1
 #define NO 0
 
+#define FILE_LOG "Dumps/proc_dump.txt"
 
 static const char* before_ass = "back.asm";
-static const char* after_ass = "Virtual_machine//Processor//input2.txt";
+static const char* after_ass = "Virtual_machine//Processor//bytecode.txt";
 
 
 #define STACK_DEBUG
