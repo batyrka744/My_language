@@ -27,6 +27,12 @@ Node_t* GetStatement(Parser* parser) {
         return GetOp(parser);
 
     } else if (CUR_TOK->val.type == VAR) {
+
+        if (parser->tokens[parser->pos + 1]->val.type == OP && parser->tokens[parser->pos + 1]->val.op == OP_LPAREN) {
+            Node_t* call = GetCall(parser);
+            EXCEPT_OP(OP_SEMI);
+            return call;
+        }
         Node_t* var = parser->tokens[parser->pos++];
 
         EXCEPT_OP(OP_ASSIGN);
@@ -41,94 +47,180 @@ Node_t* GetStatement(Parser* parser) {
     return NULL;
 }
 
+Node_t* GetCall(Parser* parser) {
+    ASSERT_OK(parser);
+
+    Node_t* func_name = parser->tokens[parser->pos++];
+    EXCEPT_OP(OP_LPAREN);
+    Node_t* args = NULL;
+    if (parser->tokens[parser->pos + 1]->val.type != OP || parser->tokens[parser->pos + 1]->val.op != OP_RPAREN) {
+       args = GetExpression(parser);
+       while (CUR_TOK->val.type == OP && CUR_TOK->val.op == OP_COMMA) {
+            parser->pos++;
+            args = NewOp(OP_COMMA, args, GetExpression(parser));
+       }
+    }
+    EXCEPT_OP(OP_RPAREN);
+    return NewOp(OP_CALL, func_name, args);
+}
+
 Node_t* GetOp(Parser* parser) {
     ASSERT_OK(parser);
 
     op_type op = parser->tokens[parser->pos++]->val.op;
+
     switch(op) {
 
-        case OP_IF: {
-            EXCEPT_OP(OP_LPAREN);
-            Node_t* condition = GetExpression(parser);
-            EXCEPT_OP(OP_RPAREN);
+        case OP_IF: 
+            return GetIf(parser);
 
-            Node_t* body = GetBlock(parser);
+        case OP_WHILE: 
+            return GetWhile(parser);
 
-            if (CUR_TOK->val.type == OP && CUR_TOK->val.op == OP_ELSE) {
-                parser->pos++;
-                Node_t* body_else = GetBlock(parser);
-                Node_t* el = NewOp(OP_ELSE, body, body_else);
+        case OP_IN: 
+            return GetIn(parser);
+            
+        case OP_OUT: 
+            return GetOut(parser);
 
-                return NewOp(OP_IF, condition, el);
-            } 
-
-            return NewOp(OP_IF, condition, body);
-        }
-
-        case OP_WHILE: {
-            EXCEPT_OP(OP_LPAREN);
-            Node_t* condition = GetExpression(parser);
-            EXCEPT_OP(OP_RPAREN);
-
-            parser->loop_deepth++;
-            Node_t* body = GetBlock(parser);
-            parser->loop_deepth--;
-
-            return NewOp(OP_WHILE, condition, body);
-        }
+        case OP_FUNC: 
+            return GetFunction(parser);
+            
+        case OP_RET:
+            return GetRet(parser);
 
         case OP_BREAK: 
-            if (parser->loop_deepth == 0) 
-                SYN_ERROR(parser, "You can't use 'fisting_ass' outside 'dungeon_master'");
-
-            EXCEPT_OP(OP_SEMI);
-            return NewOp(OP_BREAK, NULL, NULL);
-           
-
-        case OP_IN: {
-            EXCEPT_OP(OP_LPAREN);
-            if (CUR_TOK->val.type != VAR) {
-                SYN_ERROR(parser, "");
-            }
-            Node_t* var = parser->tokens[parser->pos++];
-
-            EXCEPT_OP(OP_RPAREN);
-            EXCEPT_OP(OP_SEMI);
-
-            return NewOp(OP_IN, var, NULL);
-        }
-
-        case OP_OUT: {
-            EXCEPT_OP(OP_LPAREN);
-            Node_t* expr = GetExpression(parser);
-
-            EXCEPT_OP(OP_RPAREN);
-            EXCEPT_OP(OP_SEMI);
-
-            return NewOp(OP_OUT, expr, NULL);
-        }
-
-        case OP_DOUBLE: {
-            Node_t* var = parser->tokens[parser->pos++];
-            EXCEPT_OP(OP_ASSIGN);
-            Node_t* expr = GetExpression(parser);
-
-            EXCEPT_OP(OP_SEMI);
-
-            return NewOp(OP_DOUBLE, var, expr);
-        }
+            return GetBreak(parser);
 
         case OP_ELSE:
             SYN_ERROR(parser, "You can't use 'fuck_you' without 'boss_of_this_gym' before");
             break;
-        
+
         default:
             if (parser->has_error == false)
-                printf(BLUE "Compilier doesn't know '%s' yet\n" RESET, OP_TABLE[find_op_by_type(op)].name);
-            return NULL;
+                printf(BLUE "You can't use '%s' here\n" RESET, OP_TABLE[find_op_by_type(op)].name);
+            break;
     }
     return NULL;
 }
+
+Node_t* GetBreak(Parser* parser) {
+    ASSERT_OK(parser);
+
+    if (parser->loop_deepth == 0) 
+        SYN_ERROR(parser, "You can't use 'fisting_ass' outside 'dungeon_master'");
+
+    EXCEPT_OP(OP_SEMI);
+    return NewOp(OP_BREAK, NULL, NULL);
+}
+
+Node_t* GetRet(Parser* parser) {
+    ASSERT_OK(parser);
+
+    if (parser->in_func == false) 
+        SYN_ERROR(parser, "You can't use 'fisting_ass' outside function");
+
+    Node_t* expr = NULL;
+    if (CUR_TOK->val.type != OP || CUR_TOK->val.op != OP_SEMI) {
+        expr = GetExpression(parser);
+    }
+
+    EXCEPT_OP(OP_SEMI);
+    return NewOp(OP_RET, expr, NULL);
+}
+
+Node_t* GetFunction(Parser* parser) {
+    ASSERT_OK(parser);
+
+    if (CUR_TOK->val.type != VAR)
+        SYN_ERROR(parser, "Wrong function's name");
+    
+    parser->in_func = true;
+    Node_t* func_name = parser->tokens[parser->pos++];
+    EXCEPT_OP(OP_LPAREN);
+    Node_t* args = NULL;
+    if (parser->tokens[parser->pos + 1]->val.type != OP || parser->tokens[parser->pos + 1]->val.op != OP_RPAREN) {
+        args = GetExpression(parser);
+        while (CUR_TOK->val.type == OP && CUR_TOK->val.op == OP_COMMA) {
+            parser->pos++;
+            args = NewOp(OP_COMMA, args, GetExpression(parser));
+        }
+    }
+    EXCEPT_OP(OP_RPAREN);
+    func_name->left_son = args;
+    args->parent = func_name;
+
+    EXCEPT_OP(OP_LBRACE);
+    Node_t* body = GetBlock(parser);
+    EXCEPT_OP(OP_RBRACE);
+    return NewOp(OP_FUNC, func_name, body);
+}
+
+Node_t* GetOut(Parser* parser) {
+    ASSERT_OK(parser);
+
+    EXCEPT_OP(OP_LPAREN);
+    Node_t* expr = GetExpression(parser);
+
+    EXCEPT_OP(OP_RPAREN);
+    EXCEPT_OP(OP_SEMI);
+
+    return NewOp(OP_OUT, expr, NULL);
+}
+
+Node_t* GetIn(Parser* parser) {
+    ASSERT_OK(parser);
+
+    EXCEPT_OP(OP_LPAREN);
+    if (CUR_TOK->val.type != VAR) {
+        SYN_ERROR(parser, "");
+    }
+    Node_t* var = parser->tokens[parser->pos++];
+
+    EXCEPT_OP(OP_RPAREN);
+    EXCEPT_OP(OP_SEMI);
+
+    return NewOp(OP_IN, var, NULL);
+}
+
+Node_t* GetWhile(Parser* parser) {
+    ASSERT_OK(parser);
+
+    EXCEPT_OP(OP_LPAREN);
+    Node_t* condition = GetExpression(parser);
+    EXCEPT_OP(OP_RPAREN);
+
+    parser->loop_deepth++;
+    Node_t* body = GetBlock(parser);
+    parser->loop_deepth--;
+
+    return NewOp(OP_WHILE, condition, body);
+}
+
+Node_t* GetIf(Parser* parser) {
+    ASSERT_OK(parser);
+
+    EXCEPT_OP(OP_LPAREN);
+    Node_t* condition = GetExpression(parser);
+    EXCEPT_OP(OP_RPAREN);
+
+    Node_t* body = GetBlock(parser);
+
+    if (CUR_TOK->val.type == OP && CUR_TOK->val.op == OP_ELSE) {
+        parser->pos++;
+        Node_t* body_else = GetBlock(parser);
+        Node_t* el = NewOp(OP_ELSE, body, body_else);
+
+        return NewOp(OP_IF, condition, el);
+    } 
+
+    return NewOp(OP_IF, condition, body);
+}
+
+
+
+
+
 
 Node_t* GetBlock(Parser* parser) {
     ASSERT_OK(parser);
@@ -206,6 +298,12 @@ Node_t* GetPower(Parser* parser) {
 Node_t* GetPrimary(Parser* parser) {
     ASSERT_OK(parser);
 
+    if (CUR_TOK->val.type == VAR) {
+        if (parser->tokens[parser->pos + 1]->val.type == OP && parser->tokens[parser->pos + 1]->val.op == OP_LPAREN) {
+            return GetCall(parser);
+        }
+        return parser->tokens[parser->pos++];
+    }
     if (CUR_TOK->val.op == OP_LPAREN) {
 
         parser->pos++;

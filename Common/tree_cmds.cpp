@@ -11,6 +11,7 @@ void init_project(Parser* project) {
     project->root = 0; //change
 
     project->loop_deepth = 0;
+    project->in_func = false;
 
     size_t file_size = 0;
     project->buffer = ReadFromFile(READ_FILE, &file_size);
@@ -18,8 +19,6 @@ void init_project(Parser* project) {
     my_assert(project->tokens,);
 
     project->has_error = false;
-
-    //DiffDump_file(project->root, &project->vars, ERR_OK, LOG_FILE, __LINE__, __func__);
 }
 
 /**

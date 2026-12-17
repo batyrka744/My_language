@@ -120,7 +120,8 @@ enum op_type {
     OP_FUNC = 44,
     OP_MAIN = 45,
     OP_CALL = 46,
-    OP_RET = 47
+    OP_RET = 47,
+    OP_COMMA = 48
 };
 
 struct op_info {
@@ -167,7 +168,7 @@ static const op_info OP_TABLE[] = {
     {OP_WHILE,  "dungeon_master"              },
     {OP_ASSIGN, "slap"                        },
     {OP_IN,     "sucking"                     },
-    {OP_OUT,    "amazing_sex"                 },
+    {OP_OUT,    "oh_yes_sir"                  },
 
     {OP_LPAREN, "("                           },
     {OP_RPAREN, ")"                           },
@@ -180,10 +181,11 @@ static const op_info OP_TABLE[] = {
     {OP_ELSE,   "fuck_you"                    },
     {OP_BREAK,  "fisting_ass"                 },
     {OP_DOUBLE, "deep_dark_fantasy"           },
-    {OP_MAIN,   "oh_yes_sir"                  },
+    {OP_MAIN,   "amazing_sex"                 },
     {OP_FUNC,   "fucking_slaves"              },
     {OP_CALL,   "stick_my_fingers_in_your_ass"},
-    {OP_RET,    "cum"                         }
+    {OP_RET,    "cum"                         },
+    {OP_COMMA,  ","                           }
 };
 
 //-------------------------------------------------
@@ -225,6 +227,7 @@ struct Parser {
     size_t loop_deepth;
 
     bool has_error;
+    bool in_func;
 };
 
 //------------------------------------------- FUNCTIONS DECLARATION --------------------------------

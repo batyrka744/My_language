@@ -35,7 +35,23 @@ Node_t* GetGrammar(Parser* parser);
 
 Node_t* GetStatement(Parser* parser);
 
+Node_t* GetCall(Parser* parser);
+
 Node_t* GetOp(Parser* parser);
+
+Node_t* GetRet(Parser* parser);
+
+Node_t* GetFunction(Parser* parser);
+
+Node_t* GetIf(Parser* parser);
+
+Node_t* GetWhile(Parser* parser);
+
+Node_t* GetIn(Parser* parser);
+
+Node_t* GetOut(Parser* parser);
+
+Node_t* GetBreak(Parser* parser);
 
 Node_t* GetBlock(Parser* parser);
 
