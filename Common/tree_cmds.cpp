@@ -702,3 +702,43 @@ double CountOpTree(const Node_t* node, ssize_t var_idx, double x0) {
     }
     return NAN;
 }
+
+void CollectLocals(Node_t* node, LocalTable* table) {
+    my_assert(table,)
+    if (!node)
+        return;
+    if (node->val.type == OP) {
+        if (node->val.op == OP_FUNC) {
+            return;
+        }
+        if (node->val.op == OP_CALL) {
+            CollectLocals(node->right_son, table);
+            return;
+        }
+    }
+    bool new_var = true;
+    if (node->val.type == VAR) {
+        for (size_t i = 0; i < table->size; i++) {
+            if (node->val.index == table->var_ids[i]) {
+                new_var = false;
+                break;
+            }
+        }
+        if (new_var) {
+            table->var_ids[table->size++] = node->val.index;
+        }
+    }
+    CollectLocals(node->left_son, table);
+    CollectLocals(node->right_son, table);
+}
+
+ssize_t FindLocalVar(const LocalTable* table, size_t var_idx) {
+    my_assert(table,)
+
+    for (size_t i = 0; i < table->size; i++) {
+        if (table->var_ids[i] == var_idx) 
+            return i;
+    }
+
+    return -1;
+}

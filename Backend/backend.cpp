@@ -143,7 +143,7 @@ void CompileOp(Node_t* node, FILE* asm_file, size_t* label_cnt, size_t cur_loop_
             
 
         default:
-            printf("UNKNOWN OP TO ASS: %d", node->val.op);
+            printf("UNKNOWN OP TO ASS: %d\n", node->val.op);
             CHECK_POINT
             break;
     }

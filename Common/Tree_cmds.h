@@ -27,6 +27,7 @@
 #define _MUL(L, R) NewOp(MUL, L, R)
 #define _DIV(L, R) NewOp(DIV, L, R)
 
+#define MAX_VARS 500
 #define LEN 256
 #define NOT_FOUNDED -1
 #define MAX_TREE_NODES 1000
@@ -213,6 +214,11 @@ struct VarTable {
     size_t capacity;
 };
 
+struct LocalTable {
+    size_t var_ids[MAX_VARS];
+    size_t size;
+};
+
 struct Parser {
     char* buffer;
 
@@ -281,3 +287,7 @@ void destroy_project(Parser* project);
 char* ReadFromFile(const char* name, size_t* out_size);
 
 size_t FindVar(VarTable* vars,  const char* name);
+
+ssize_t FindLocalVar(const LocalTable* table, size_t var_idx);
+
+void CollectLocals(Node_t* node, LocalTable* table);
