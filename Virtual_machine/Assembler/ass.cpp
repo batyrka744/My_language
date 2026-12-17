@@ -185,6 +185,25 @@ int ParseWithArg(const CommandInfo* cmd, const char* end_of_line, AsmState* stat
             return OK;
         }
 
+        int val_offset = 0;
+        offset = 0;
+        if (sscanf(end_of_line, " [ %[^]+ \t\r\n] + %d ]%n", reg_name, &val_offset, &offset) == 2 && offset > 0) {
+            int reg_num = FindRegister((const char*)reg_name);   //находим номер регистра в массиве
+            if (reg_num == NOT_FOUNDED) {
+                printf(RED "Invalid name of register\n" RESET);
+                return ERROR;
+            }
+            if (cmd->opcode == PUSH)
+                state->bytecode[state->ip] = (StackElem_t)PUSHmr;
+            else
+                state->bytecode[state->ip] = (StackElem_t)POPmr;
+
+            state->bytecode[state->ip + 1] = (StackElem_t)(reg_num + val_offset);
+            state->ip += 2;
+
+            return OK;
+        }
+
         if (sscanf(end_of_line, " [ %[^] \t\r\n] ]%n", reg_name, &offset) == 1) {
             if (CheckRubbish(end_of_line + offset) != 0) {
                 printf(RED "Syntax error: rubbish after register '%s'\n" RESET, reg_name);
