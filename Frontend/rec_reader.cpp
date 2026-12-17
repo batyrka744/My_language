@@ -54,7 +54,7 @@ Node_t* GetCall(Parser* parser) {
     EXCEPT_OP(OP_LPAREN);
     Node_t* args = NULL;
 
-    if (parser->tokens[parser->pos + 1]->val.type != OP || parser->tokens[parser->pos + 1]->val.op != OP_RPAREN) {
+    if (CUR_TOK->val.type != OP || CUR_TOK->val.op != OP_RPAREN) {
        args = GetExpression(parser);
 
        while (CUR_TOK->val.type == OP && CUR_TOK->val.op == OP_COMMA) {
@@ -120,7 +120,7 @@ Node_t* GetRet(Parser* parser) {
     ASSERT_OK(parser);
 
     if (parser->in_func == false) 
-        SYN_ERROR(parser, "You can't use 'fisting_ass' outside function");
+        SYN_ERROR(parser, "You can't use 'cum' outside function");
 
     Node_t* expr = NULL;
     if (CUR_TOK->val.type != OP || CUR_TOK->val.op != OP_SEMI) {
@@ -146,19 +146,25 @@ Node_t* GetFunction(Parser* parser) {
     EXCEPT_OP(OP_LPAREN);
     Node_t* args = NULL;
 
-    if (parser->tokens[parser->pos + 1]->val.type != OP || parser->tokens[parser->pos + 1]->val.op != OP_RPAREN) {
-        args = GetExpression(parser);
+    if (CUR_TOK->val.type != OP || CUR_TOK->val.op != OP_RPAREN) {
+        if (CUR_TOK->val.type != VAR) 
+            SYN_ERROR(parser, "You can use only vars in function's description");
+        args = parser->tokens[parser->pos++];
 
         while (CUR_TOK->val.type == OP && CUR_TOK->val.op == OP_COMMA) {
             parser->pos++;
-            args = NewOp(OP_COMMA, args, GetExpression(parser));
+            if (CUR_TOK->val.type != VAR) 
+                SYN_ERROR(parser, "You can use only vars in function's description");
+            args = NewOp(OP_COMMA, args, parser->tokens[parser->pos++]);
         }
     }
     EXCEPT_OP(OP_RPAREN);
     func_name->left_son = args;
-    args->parent = func_name;
+    if (args)
+        args->parent = func_name;
 
     Node_t* body = GetBlock(parser);
+    parser->in_func = false;
 
     return NewOp(OP_FUNC, func_name, body);
 }

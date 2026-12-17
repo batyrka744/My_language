@@ -733,7 +733,7 @@ void CollectLocals(Node_t* node, LocalTable* table) {
 }
 
 ssize_t FindLocalVar(const LocalTable* table, size_t var_idx) {
-    my_assert(table,)
+    my_assert(table, -1);
 
     for (size_t i = 0; i < table->size; i++) {
         if (table->var_ids[i] == var_idx) 

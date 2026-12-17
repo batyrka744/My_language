@@ -28,7 +28,7 @@
         } sprintf(warning, "Hey buddy, I think you got the wrong token. Expected '%s', not '%s'",   \
                 OP_TABLE[idx_exp].name, real);                                                       \
         SYN_ERROR(parser, warning);                                                                   \
-    } parser->pos++;
+    } else parser->pos++;
 
 
 Node_t* GetGrammar(Parser* parser);

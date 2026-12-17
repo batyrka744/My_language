@@ -229,24 +229,26 @@ void exec_push_mr(processor* v_m, size_t* breakflag, errors* err) {
     check_valid(v_m, breakflag, err);
     
     size_t reg_idx = (size_t)v_m->code[v_m->pc + 1];
-    size_t mem_addr = (size_t)v_m->registers[reg_idx];
+    size_t offset = (size_t)v_m->code[v_m->pc + 2];
+    size_t mem_addr = (size_t)v_m->registers[reg_idx] + offset;
 
     check_memory(v_m, mem_addr);
 
     StackPush(&v_m->stk, v_m->memory[mem_addr]);
-    v_m->pc += 2;
+    v_m->pc += 3;
 }
 
 void exec_pop_mr(processor* v_m, size_t* breakflag, errors* err) {
     check_valid(v_m, breakflag, err);
     
     size_t reg_idx = (size_t)v_m->code[v_m->pc + 1];
-    size_t mem_addr = (size_t)v_m->registers[reg_idx];
+    size_t offset = (size_t)v_m->code[v_m->pc + 2];
+    size_t mem_addr = (size_t)v_m->registers[reg_idx] + offset;
 
     check_memory(v_m, mem_addr);
 
     v_m->memory[mem_addr] = StackPop(&v_m->stk, err);
-    v_m->pc += 2;
+    v_m->pc += 3;
 }
 
 void check_memory(processor* v_m, size_t mem_addr) {

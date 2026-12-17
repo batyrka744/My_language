@@ -198,8 +198,9 @@ int ParseWithArg(const CommandInfo* cmd, const char* end_of_line, AsmState* stat
             else
                 state->bytecode[state->ip] = (StackElem_t)POPmr;
 
-            state->bytecode[state->ip + 1] = (StackElem_t)(reg_num + val_offset);
-            state->ip += 2;
+            state->bytecode[state->ip + 1] = (StackElem_t)reg_num;
+            state->bytecode[state->ip + 2]= (StackElem_t)val_offset;
+            state->ip += 3;
 
             return OK;
         }
@@ -221,7 +222,8 @@ int ParseWithArg(const CommandInfo* cmd, const char* end_of_line, AsmState* stat
                 state->bytecode[state->ip] = (StackElem_t)POPmr;
 
             state->bytecode[state->ip + 1] = (StackElem_t)reg_num;
-            state->ip += 2;
+            state->bytecode[state->ip + 2] = 0;
+            state->ip += 3;
 
             return OK;
         }

@@ -7,17 +7,22 @@ void CompileToAsm(Parser* parser, const char* asm_file) {
     FILE* file = fopen(asm_file, "w");
     my_assert(file,);
 
-    size_t label_cnt = 0;
+    fprintf(file, "PUSH 0\nPOP BX\n");
 
-    CompileNode(parser->root, file, &label_cnt, 0);
+    LocalTable global_table = {0};
+    CollectLocals(parser->root, &global_table);
+
+    size_t label_cnt = 0;
+    CompileNode(parser->root, &parser->vars, &global_table, file, &label_cnt, 0);
 
 
     fprintf(file, "HLT\n");
     fclose(file);
 }
 
-void CompileNode(Node_t* node, FILE* asm_file, size_t* label_cnt, size_t cur_loop_id) {
+void CompileNode(Node_t* node, VarTable* vars, LocalTable* cur_table, FILE* asm_file, size_t* label_cnt, size_t cur_loop_id) {
     my_assert(asm_file,);
+    my_assert(vars,);
     my_assert(label_cnt,);
 
     if (!node) 
@@ -29,12 +34,14 @@ void CompileNode(Node_t* node, FILE* asm_file, size_t* label_cnt, size_t cur_loo
             fprintf(asm_file, "PUSH %lg\n", node->val.num);
             break;
 
-        case VAR:
-            fprintf(asm_file, "PUSH [%zd]\n", node->val.index);
+        case VAR: {
+            ssize_t idx = FindLocalVar(cur_table, node->val.index);
+            my_assert(idx != -1,);
+            fprintf(asm_file, "PUSH [BX + %zd]\n", idx);
             break;
-
+        }
         case OP:
-            CompileOp(node, asm_file, label_cnt, cur_loop_id);
+            CompileOp(node, vars, cur_table, asm_file, label_cnt, cur_loop_id);
             break;
 
         default:
@@ -43,7 +50,7 @@ void CompileNode(Node_t* node, FILE* asm_file, size_t* label_cnt, size_t cur_loo
     }   
 }
 
-void CompileOp(Node_t* node, FILE* asm_file, size_t* label_cnt, size_t cur_loop_id) {
+void CompileOp(Node_t* node, VarTable* vars, LocalTable* cur_table, FILE* asm_file, size_t* label_cnt, size_t cur_loop_id) {
     my_assert(node,);
     my_assert(asm_file,);
     my_assert(label_cnt,);
@@ -51,7 +58,7 @@ void CompileOp(Node_t* node, FILE* asm_file, size_t* label_cnt, size_t cur_loop_
     switch(node->val.op) {
 
         case OP_IN:
-            fprintf(asm_file, "IN\nPOP [%zd]\n", node->left_son->val.index);
+            fprintf(asm_file, "IN\nPOP [BX+%zd]\n", node->left_son->val.index);
             break;
 
         case OP_OUT:
@@ -90,10 +97,14 @@ void CompileOp(Node_t* node, FILE* asm_file, size_t* label_cnt, size_t cur_loop_
             break;
 
 
-        case OP_ASSIGN:
+        case OP_ASSIGN: {
+            ssize_t idx = FindLocalVar(cur_table, node->left_son->val.index);
+            my_assert(idx != -1,);
+
             COMP_R(cur_loop_id);
-            fprintf(asm_file, "POP [%zd]\n", node->left_son->val.index);
+            fprintf(asm_file, "POP [BX+%zd]\n", idx);
             break;
+        }
 
         case OP_IF: {
             size_t id = (*label_cnt)++;
@@ -102,11 +113,11 @@ void CompileOp(Node_t* node, FILE* asm_file, size_t* label_cnt, size_t cur_loop_
 
             if (node->right_son->val.type == OP && node->right_son->val.op == OP_ELSE) {
                 fprintf(asm_file, "JAE ELSE_%zu\n", id);
-                CompileNode(node->right_son->left_son, asm_file, label_cnt, cur_loop_id);
+                CompileNode(node->right_son->left_son, vars, cur_table, asm_file, label_cnt, cur_loop_id);
                 fprintf(asm_file, "JMP IF_END%zu\n", id);
 
                 fprintf(asm_file, "ELSE_%zu:\n", id);
-                CompileNode(node->right_son->right_son, asm_file, label_cnt, cur_loop_id);
+                CompileNode(node->right_son->right_son, vars, cur_table, asm_file, label_cnt, cur_loop_id);
                 fprintf(asm_file, "IF_END_%zu:\n", id);
                 
             } else {
@@ -121,8 +132,10 @@ void CompileOp(Node_t* node, FILE* asm_file, size_t* label_cnt, size_t cur_loop_
             size_t id = (*label_cnt)++;
             fprintf(asm_file, "WHILE_START_%zu:\n", id);
             COMP_L(id);
+
             fprintf(asm_file, "PUSH 0\n");
             fprintf(asm_file, "JAE WHILE_END_%zu\n", id);
+
             COMP_R(id);
             fprintf(asm_file, "JMP WHILE_START_%zu\n", id);
             fprintf(asm_file, "WHILE_END_%zu:\n", id);
@@ -139,12 +152,58 @@ void CompileOp(Node_t* node, FILE* asm_file, size_t* label_cnt, size_t cur_loop_
             COMP_R(cur_loop_id);
             break;
 
-        case OP_ELSE:
+        case OP_FUNC: {
+            fprintf(asm_file, "JMP FUNC_END_%zd\n", node->left_son->val.index);
+            fprintf(asm_file, "FUNC_START_%zd:\n", node->left_son->val.index);
+
+            LocalTable func_table = {0};
+            CollectLocals(node->left_son->left_son, &func_table);
+            CollectLocals(node->right_son, &func_table);
+
+            PopParams(node->left_son->left_son, asm_file, &func_table);
+            CompileNode(node->right_son, vars, &func_table, asm_file, label_cnt, 0);
+
+            fprintf(asm_file, "RET\n");
+            fprintf(asm_file, "FUNC_END_%zd:\n", node->left_son->val.index);
+            break;
+        }
             
+        case OP_COMMA:
+            COMP_L(cur_loop_id);
+            COMP_R(cur_loop_id);
+            break;
+
+        case OP_CALL:
+            COMP_R(cur_loop_id);
+
+            fprintf(asm_file, "PUSH BX\nPUSH %zu\nADD\nPOP BX\n", cur_table->size);
+            fprintf(asm_file, "CALL FUNC_START_%zd\n", node->left_son->val.index);
+            fprintf(asm_file, "PUSH BX\nPUSH %zu\nSUB\nPOP BX\n", cur_table->size);
+
+            break;
+
+        case OP_RET:
+            COMP_L(cur_loop_id);
+            fprintf(asm_file, "RET\n");
+            break;
 
         default:
             printf("UNKNOWN OP TO ASS: %d\n", node->val.op);
             CHECK_POINT
             break;
     }
+}
+
+void PopParams(Node_t* node, FILE* asm_file, const LocalTable* table) {
+    if (!node)
+        return;
+
+    if (node->val.type == OP && node->val.op == OP_COMMA) {
+        PopParams(node->right_son, asm_file, table);
+        PopParams(node->left_son, asm_file, table);
+        return;
+    }
+
+    ssize_t idx = FindLocalVar(table, node->val.index);
+    fprintf(asm_file, "POP [BX+%zd]\n", idx);
 }
