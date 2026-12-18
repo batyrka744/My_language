@@ -1,0 +1,27 @@
+sucking(x) next_door                            #ввод x
+f slap factorial(x) next_door                   #посчитали факториал
+
+boss_of_this_gym (f) enter_club
+    oh_yes_sir(f) next_door
+two_blocks_down
+
+fuck_you enter_club
+    oh_yes_sir(-1488) next_door
+two_blocks_down
+
+
+fucking_slaves factorial(n) enter_club          #функция факториал
+
+    boss_of_this_gym (-n) enter_club
+        cum -1 next_door
+    two_blocks_down
+
+    boss_of_this_gym (n - 1) enter_club         #if число больше 1
+        cum n * factorial(n - 1) next_door      #возвращаем n * факториал от n-1
+    two_blocks_down                             #закрывем скобку
+
+    
+    fuck_you enter_club                         #else
+        cum 1 next_door                         #return 1
+    two_blocks_down                             #закрывем скобку
+two_blocks_down                                 #закрывем скобку

@@ -275,6 +275,8 @@ Node_t* GetTerm(Parser* parser) {
     ASSERT_OK(parser);
 
     Node_t* val = GetPower(parser);
+
+
     while (CUR_TOK->val.type == OP && (CUR_TOK->val.op == MUL || CUR_TOK->val.op == DIV)) {
         op_type op = CUR_TOK->val.op;
         parser->pos++;
@@ -328,7 +330,11 @@ Node_t* GetPrimary(Parser* parser) {
 
     if (CUR_TOK->val.type == OP && CUR_TOK->val.op == SUB) {
         parser->pos++;
-        return _MUL(_NUM(-1), GetExpression(parser));
+        //if (CUR_TOK->val.type == OP && CUR_TOK->val.op == OP_LPAREN) {
+            return _MUL(_NUM(-1), GetPrimary(parser));
+        //}
+        return _MUL(_NUM(-1), CUR_TOK);
+        
     }
     
     if (CUR_TOK->val.type == NUM || CUR_TOK->val.type == VAR) {

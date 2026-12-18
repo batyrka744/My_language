@@ -58,7 +58,7 @@ void CompileOp(Node_t* node, VarTable* vars, LocalTable* cur_table, FILE* asm_fi
     switch(node->val.op) {
 
         case OP_IN:
-            fprintf(asm_file, "IN\nPOP [BX+%zd]\n", node->left_son->val.index);
+            fprintf(asm_file, "IN\nPOP [BX + %zd]\n", node->left_son->val.index);
             break;
 
         case OP_OUT:
@@ -102,7 +102,7 @@ void CompileOp(Node_t* node, VarTable* vars, LocalTable* cur_table, FILE* asm_fi
             my_assert(idx != -1,);
 
             COMP_R(cur_loop_id);
-            fprintf(asm_file, "POP [BX+%zd]\n", idx);
+            fprintf(asm_file, "POP [BX + %zd]\n", idx);
             break;
         }
 
@@ -121,7 +121,7 @@ void CompileOp(Node_t* node, VarTable* vars, LocalTable* cur_table, FILE* asm_fi
                 fprintf(asm_file, "IF_END_%zu:\n", id);
                 
             } else {
-                fprintf(asm_file, "JE IF_END_%zu\n", id);
+                fprintf(asm_file, "JAE IF_END_%zu\n", id);
                 COMP_R(cur_loop_id);
                 fprintf(asm_file, "IF_END_%zu:\n", id);
             }
