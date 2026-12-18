@@ -15,19 +15,27 @@ void CreateLex(Parser* parser) {
         switch(parser->buffer[parser->pos]) {
 
             case '0': case '1': case '2': case '3': case '4': 
-            case '5': case '6': case '7': case '8': case '9': {
+            case '5': case '6': case '7': case '8': case '9': 
         
                 ParseDigit(parser);
                 break;
-            }
 
-            default: {
+            case '#':
+                ParseComment(parser);
+                break;
+
+            default: 
                 ParseChars(parser);
                 break;
-            }
+            
         }
     }
     parser->tokens[parser->num_tokens++] = NewOp(OP_END, NULL, NULL);
+}
+
+void ParseComment(Parser* parser) {
+    ASSERT_OK(parser);
+    while (parser->buffer[++parser->pos] != '\n' && parser->pos < parser->file_size);
 }
 
 void ParseDigit(Parser* parser) {
@@ -52,6 +60,7 @@ void ParseChars(Parser* parser) {
             parser->pos++;
         
         char word[LEN] = "";
+
         strncpy(word, parser->buffer + start, parser->pos - start);
         ssize_t idx = find_op_by_name((const char*)word);
 

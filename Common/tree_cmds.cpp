@@ -14,7 +14,7 @@ void init_project(Parser* project) {
     project->in_func = false;
 
     size_t file_size = 0;
-    project->buffer = ReadFromFile(READ_FILE, &file_size);
+    project->buffer = ReadFromFile(READ_FILE, &project->file_size);
     project->tokens = (Node_t**)calloc(file_size + 1, sizeof(Node_t*));
     my_assert(project->tokens,);
 

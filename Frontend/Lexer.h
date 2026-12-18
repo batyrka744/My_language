@@ -15,3 +15,5 @@ void CreateLex(Parser* parser);
 void ParseChars(Parser* parser);
 
 void ParseDigit(Parser* parser);
+
+void ParseComment(Parser* parser);

@@ -328,7 +328,7 @@ Node_t* GetPrimary(Parser* parser) {
 
     if (CUR_TOK->val.type == OP && CUR_TOK->val.op == SUB) {
         parser->pos++;
-        return _MUL(_NUM(-1), GetPrimary(parser));
+        return _MUL(_NUM(-1), GetExpression(parser));
     }
     
     if (CUR_TOK->val.type == NUM || CUR_TOK->val.type == VAR) {

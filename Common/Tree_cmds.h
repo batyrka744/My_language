@@ -221,6 +221,7 @@ struct LocalTable {
 
 struct Parser {
     char* buffer;
+    size_t file_size;
 
     Node_t** tokens;
     size_t num_tokens;
