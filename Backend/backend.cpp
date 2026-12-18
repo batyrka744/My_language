@@ -57,9 +57,12 @@ void CompileOp(Node_t* node, VarTable* vars, LocalTable* cur_table, FILE* asm_fi
 
     switch(node->val.op) {
 
-        case OP_IN:
-            fprintf(asm_file, "IN\nPOP [BX + %zd]\n", node->left_son->val.index);
+        case OP_IN: {
+            ssize_t idx = FindLocalVar(cur_table, node->left_son->val.index);
+            my_assert(idx != -1,);
+            fprintf(asm_file, "IN\nPOP [BX + %zd]\n", idx);
             break;
+        }
 
         case OP_OUT:
             COMP_L(cur_loop_id);
@@ -205,5 +208,5 @@ void PopParams(Node_t* node, FILE* asm_file, const LocalTable* table) {
     }
 
     ssize_t idx = FindLocalVar(table, node->val.index);
-    fprintf(asm_file, "POP [BX+%zd]\n", idx);
+    fprintf(asm_file, "POP [BX + %zd]\n", idx);
 }
