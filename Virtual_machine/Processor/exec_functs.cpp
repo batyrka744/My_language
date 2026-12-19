@@ -253,7 +253,10 @@ void exec_pop_mr(processor* v_m, size_t* breakflag, errors* err) {
 
 void check_memory(processor* v_m, size_t mem_addr) {
     my_assert(v_m != NULL,);
+    
     if (mem_addr >= MAX_MEMORY_SIZE) {
+        printf("%zu\n", mem_addr);
+        CHECK_POINT
         printf(YELLOW "Change \"MAX_MEMORY_SIZE\" if you want more memory\n" RESET);
         return;
 

@@ -13,9 +13,8 @@ void init_project(Parser* project) {
     project->loop_deepth = 0;
     project->in_func = false;
 
-    size_t file_size = 0;
     project->buffer = ReadFromFile(READ_FILE, &project->file_size);
-    project->tokens = (Node_t**)calloc(file_size + 1, sizeof(Node_t*));
+    project->tokens = (Node_t**)calloc(project->file_size + 1, sizeof(Node_t*));
     my_assert(project->tokens,);
 
     project->has_error = false;
@@ -347,7 +346,7 @@ errors LangVerify(const Parser* parser) {
     if (!parser->root)
         return ERR_OK;
 
-    if (parser->buffer != NULL) 
+    if (parser->buffer != NULL && parser->root != NULL) 
         return ERR_NOT_DESTROYED;
     
     if (parser->tokens == NULL)

@@ -6,7 +6,7 @@
 
 #define COMMAND_LENGTH 64
 
-#define MAX_LABELS 69-2
+#define MAX_LABELS 2000
 #define NOT_FOUNDED -1
 
 

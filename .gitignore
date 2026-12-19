@@ -1,7 +1,9 @@
 *.bat
 *.exe
 .vscode
-*.txt
+bytecode.txt
+proc_dump.txt
+code.txt
 *.asm
 *.dot
 *.html

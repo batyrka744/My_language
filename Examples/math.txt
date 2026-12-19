@@ -1,0 +1,345 @@
+######################################### Различные математические функции ###############################
+
+########### ABS ###########
+
+fucking_slaves abs(x) enter_club
+    boss_of_this_gym (x < 0) enter_club
+        cum -x next_door
+    two_blocks_down
+
+    cum x next_door
+two_blocks_down
+
+########### SGN ############
+
+fucking_slaves sgn(x) enter_club
+    boss_of_this_gym (x < 0) enter_club
+        cum -1 next_door
+    two_blocks_down
+    boss_of_this_gym (x > 0) enter_club 
+        cum 1 next_door
+    two_blocks_down
+
+    cum 0 next_door
+two_blocks_down
+
+############################################ Тригонометрические функции #########################################
+
+########## SIN ###########
+
+fucking_slaves sin(x) enter_club
+
+    pi slap 3.14159265 next_door
+    two_pi slap pi * 2 next_door
+    half_pi slap pi / 2 next_door
+
+    sign slap 1 next_door
+    boss_of_this_gym (x < 0) enter_club
+        sign slap -1 next_door
+        x slap -x next_door
+    two_blocks_down
+
+    step slap two_pi next_door
+    dungeon_master (step * 2 <= x) enter_club
+        step slap step * 2 next_door
+    two_blocks_down
+
+    dungeon_master (x >= two_pi) enter_club
+        boss_of_this_gym (x >= step) enter_club
+            x slap x - step next_door
+        two_blocks_down
+        step slap step / 2 next_door
+    two_blocks_down
+
+    boss_of_this_gym (x > pi) enter_club
+        x slap x - two_pi next_door
+    two_blocks_down
+
+    boss_of_this_gym (x > half_pi) enter_club
+        x slap pi - x next_door
+    two_blocks_down
+
+    boss_of_this_gym (x < -half_pi) enter_club
+        x slap -x - pi next_door
+    two_blocks_down
+
+    term slap x next_door
+    sum slap x next_door
+    x2 slap x * x next_door
+    k slap 1 next_door
+
+    dungeon_master (k <= 8) enter_club
+        term slap -term * x2 / ((2 * k) * (2 * k + 1)) next_door
+        sum slap sum + term next_door
+        k slap k + 1 next_door
+
+    two_blocks_down
+
+    cum sum * sign next_door
+
+two_blocks_down
+
+########## COS ########### 
+
+fucking_slaves cos(x) enter_club
+    pi slap 3.14159265 next_door
+    half_pi slap pi / 2 next_door
+
+    cum sin(x + half_pi) next_door
+two_blocks_down
+
+########## TG ###########
+
+fucking_slaves tg(x) enter_club
+    cum (sin(x) / cos(x)) next_door
+two_blocks_down
+
+########## CTG ###########
+
+fucking_slaves ctg(x) enter_club
+    cum cos(x) / sin(x) next_door
+two_blocks_down
+
+############################################ Арктригонометрические функции ###################################
+
+########## ARCTG ###########
+
+fucking_slaves arctg(x) enter_club
+
+    pi slap 3.14159265 next_door
+    half_pi slap pi / 2 next_door
+
+    sign slap 1 next_door
+    boss_of_this_gym (x < 0) enter_club
+        sign slap -1 next_door
+        x slap -x next_door
+    two_blocks_down
+
+    inv slap 0 next_door
+    boss_of_this_gym (x > 1) enter_club
+        inv slap 1 next_door
+        x slap 1 / x next_door
+    two_blocks_down
+
+    x slap x / (1 + anal(1 + x * x)) next_door
+    x slap x / (1 + anal(1 + x * x)) next_door
+
+    term slap x next_door
+    sum slap x next_door
+    x2 slap x * x next_door
+    k slap 1 next_door
+
+    dungeon_master (k <= 10) enter_club
+        term slap -term * x2 next_door
+        sum slap sum + term / (2 * k + 1) next_door
+        k slap k + 1 next_door
+    two_blocks_down
+
+    res slap 4 * sum next_door
+
+    boss_of_this_gym (inv == 1) enter_club
+        res slap half_pi - res next_door
+    two_blocks_down
+
+    cum sign * res next_door
+
+two_blocks_down
+
+########## ARCSIN ###########
+
+fucking_slaves arcsin(x) enter_club
+
+    pi slap 3.14159265 next_door
+    half_pi slap pi / 2 next_door
+
+    boss_of_this_gym(abs(x) > 1) enter_club
+        oh_yes_sir (-1488) next_door
+        cum -1488 next_door
+    two_blocks_down
+
+    boss_of_this_gym(x == 1) enter_club
+        cum half_pi next_door
+    two_blocks_down
+
+    boss_of_this_gym(x == -1) enter_club
+        cum -half_pi next_door
+    two_blocks_down
+
+    cum arctg(x / (anal(1 - x*x))) next_door
+two_blocks_down
+
+########## ARCCOS ###########
+
+fucking_slaves arccos(x) enter_club
+
+    pi slap 3.14159265 next_door
+    half_pi slap pi / 2 next_door
+
+    cum half_pi - arcsin(x) next_door
+two_blocks_down
+
+########## ARCCTG ###########
+
+fucking_slaves arcctg(x) enter_club
+    pi slap 3.14159265 next_door
+    half_pi slap pi / 2 next_door
+
+    cum half_pi - arctg(x) next_door
+two_blocks_down
+
+####################################### Логарифм, показательная и степенная функция ##################################
+
+############ EXP ###########
+
+fucking_slaves exp(x) enter_club
+    neg slap 0 next_door
+
+    boss_of_this_gym (x < 0) enter_club
+        neg slap 1 next_door
+        x slap -x next_door
+    two_blocks_down
+
+    n slap 0 next_door
+    dungeon_master (x > 0.5) enter_club
+        x slap x / 2 next_door
+        n slap n + 1 next_door
+    two_blocks_down
+
+    sum slap 1 next_door
+    term slap 1 next_door
+    k slap 1 next_door
+
+    dungeon_master (k <= 12) enter_club
+        term slap term * x / k next_door
+        sum slap sum + term next_door
+        k slap k + 1 next_door
+    two_blocks_down
+
+    dungeon_master (n > 0) enter_club
+        sum slap sum * sum next_door
+        n slap n - 1 next_door
+    two_blocks_down
+
+
+    boss_of_this_gym (neg == 1) enter_club
+        cum 1 / sum next_door
+    two_blocks_down
+
+    cum sum next_door
+
+two_blocks_down
+
+############ LN ###########
+
+fucking_slaves ln(x) enter_club
+    k slap 0 next_door
+    ln2 slap 0.69314718 next_door
+
+    boss_of_this_gym (x <= 0) enter_club
+        cum -1488 next_door
+    two_blocks_down
+
+    dungeon_master (x > 2) enter_club
+        x slap x / 2 next_door
+        k slap k + 1 next_door
+    two_blocks_down
+
+    dungeon_master (x < 0.5) enter_club
+        x slap x * 2 next_door
+        k slap k - 1 next_door
+    two_blocks_down
+
+    y slap (x - 1) / (x + 1) next_door
+    y2 slap y * y next_door
+    term slap y next_door
+    sum slap y next_door
+    i slap 1 next_door
+
+    dungeon_master (i <= 15) enter_club
+        term slap term * y2 next_door
+        sum slap sum + term / (2 * i + 1) next_door
+        i slap i + 1 next_door
+    two_blocks_down
+
+    cum 2 * sum + k * ln2 next_door
+two_blocks_down
+
+############ LOG ###########
+
+fucking_slaves log(a, b) enter_club
+    cum ln(b) / ln(a) next_door
+two_blocks_down
+
+############ POW ###########
+
+fucking_slaves pow(a, b) enter_club
+    boss_of_this_gym (a <= 0) enter_club
+        cum 0 next_door
+    two_blocks_down
+
+    cum exp(b * ln(a)) next_door
+two_blocks_down
+
+##################################### Гиперболические и обратные к ним функции #################################
+
+############ SH ###########
+
+fucking_slaves sh(x) enter_club
+    cum (exp(x) - exp(-x)) / 2 next_door
+two_blocks_down
+
+############ CH ###########
+
+fucking_slaves ch(x) enter_club
+    cum (exp(x) + exp(-x)) / 2 next_door
+two_blocks_down
+
+############ TH ###########
+
+fucking_slaves th(x) enter_club
+    cum sh(x) / ch(x) next_door
+two_blocks_down
+
+############ CTH ###########
+
+fucking_slaves cth(x) enter_club
+    cum ch(x) / sh(x) next_door
+two_blocks_down
+
+############ ARCSH ###########
+
+fucking_slaves arcsh(x) enter_club
+    boss_of_this_gym(x < 0) enter_club
+        cum -ln(-x + anal(x*x + 1)) next_door
+    two_blocks_down
+
+    cum ln(x + anal(x*x + 1)) next_door
+two_blocks_down
+
+############ ARCCH ###########
+
+fucking_slaves arcch(x) enter_club
+    cum ln(x + anal(x*x - 1)) next_door
+two_blocks_down
+
+############ ARCTH ###########
+
+fucking_slaves arcth(x) enter_club
+    boss_of_this_gym(abs(x) > 1) enter_club
+        oh_yes_sir(-1488) next_door
+        cum -1488 next_door
+    two_blocks_down
+
+    cum (ln((1 + x) / (1 - x))) / 2 next_door
+two_blocks_down
+
+############ ARCCTH ###########
+
+fucking_slaves arccth(x) enter_club
+    boss_of_this_gym(abs(x) < 1) enter_club
+        oh_yes_sir(-1488) next_door
+        cum -1488 next_door
+    two_blocks_down
+
+    cum (ln((x + 1) / (x - 1))) / 2 next_door
+two_blocks_down

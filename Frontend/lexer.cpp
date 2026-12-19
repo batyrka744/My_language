@@ -73,7 +73,13 @@ void ParseChars(Parser* parser) {
     }
 
     else {
-        char cmd[2] = {parser->buffer[parser->pos], '\0'};
+        char cmd[3] = {parser->buffer[parser->pos], '\0'};
+        if (parser->buffer[parser->pos + 1] == '=') {
+            cmd[1] = parser->buffer[parser->pos + 1];
+            cmd[2] = '\0';
+            parser->pos++;
+        }
+    
         ssize_t idx = find_op_by_name(cmd);
     
         if (idx >= 0) 

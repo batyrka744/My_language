@@ -349,7 +349,7 @@ Node_t* GetPrimary(Parser* parser) {
         }
         return parser->tokens[parser->pos++];
     }
-    if (CUR_TOK->val.op == OP_LPAREN) {
+    if (CUR_TOK->val.type == OP && CUR_TOK->val.op == OP_LPAREN) {
 
         parser->pos++;
         Node_t* val = GetCompare(parser);
@@ -360,11 +360,7 @@ Node_t* GetPrimary(Parser* parser) {
 
     if (CUR_TOK->val.type == OP && CUR_TOK->val.op == SUB) {
         parser->pos++;
-        //if (CUR_TOK->val.type == OP && CUR_TOK->val.op == OP_LPAREN) {
-            return _MUL(_NUM(-1), GetPrimary(parser));
-        //}
-        return _MUL(_NUM(-1), CUR_TOK);
-        
+        return _MUL(_NUM(-1), GetPrimary(parser));
     }
     
     if (CUR_TOK->val.type == NUM || CUR_TOK->val.type == VAR) {
@@ -414,7 +410,7 @@ void SyntaxError(Parser* parser, const char* warning, const char* file, int line
 
     printf(RED "%s\n" RESET, phrases[rand() % count]);
     printf(MAGENTA "%s\n", warning);
-    printf(YELLOW "At token #%zu | %s:%d (%s)\n" RESET, parser->num_tokens, file, line, func);
+    printf(YELLOW "At token #%zu | %s:%d (%s)\n" RESET, parser->pos, file, line, func);
     parser->pos++;
     //exit(-1);
 }

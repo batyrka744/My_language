@@ -144,7 +144,7 @@ static const op_info OP_TABLE[] = {
     {MUL,       "*"                           },
     {DIV,       "/"                           },
     {SQRT,      "anal"                        },
-    {POWER,     "dick"                        },
+    /*{POWER,     "dick"                        },
 
     {MOD,       "mod"                         },
 
@@ -170,7 +170,7 @@ static const op_info OP_TABLE[] = {
     {ARCSH,     "arcsh"                       },
     {ARCCH,     "arcch"                       },
     {ARCTH,     "arcth"                       },
-    {ARCCTH,    "arccth"                      },  
+    {ARCCTH,    "arccth"                      },  */
 
     {OP_IF,     "boss_of_this_gym"            },
     {OP_WHILE,  "dungeon_master"              },

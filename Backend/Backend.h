@@ -13,3 +13,5 @@ void CompileNode(Node_t* node, VarTable* vars, LocalTable* cur_table, FILE* asm_
 void CompileOp(Node_t* node, VarTable* vars, LocalTable* cur_table, FILE* asm_file, size_t* label_cnt, size_t cur_loop_id);
 
 void PopParams(Node_t* node, FILE* asm_file, const LocalTable* table);
+
+const char* CompName(op_type oper);

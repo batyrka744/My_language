@@ -11,6 +11,12 @@ void LangDump_file(Parser* parser, errors err_code, const char* file, int line, 
     fprintf(log_file, "Error code: %d (%s)\n", err_code, ErrCode(err_code));
     fprintf(log_file, "Called from: %s() at %s:%d\n\n", func, file, line);
 
+    fprintf(log_file, "$$$$$$$$$$$$$$$$$ DUMP PARSER_ELEMS $$$$$$$$$$$$$$$$$\n");
+    fprintf(log_file, "\nPointer to parser: %p, current root: [%p]\n", parser, (void*)parser->root);
+    fprintf(log_file, "Buffer: %p, file_size: %zu, has_error: %s, in_func: %s, loop_deepth: %zu, pos: %zu\n\n", 
+            parser->buffer, parser->file_size, parser->has_error ? "true" : "false", 
+            parser->in_func ? "true" : "false", parser->loop_deepth, parser->pos);
+
     fprintf(log_file, "========== DUMP VAR_TABLE =========\n");
     fprintf(log_file, "capacity = %d\n", parser->vars.capacity);
     fprintf(log_file, "size = %d\n", parser->vars.size);
@@ -20,14 +26,13 @@ void LangDump_file(Parser* parser, errors err_code, const char* file, int line, 
     }         
     fprintf(log_file, "}\n");
 
-    fprintf(log_file, "\npointer to root: %p\npointer to VarTable: %p\npointer to array with var names: %p "
+    fprintf(log_file, "\npointer to VarTable: %p\npointer to array with var names: %p "
                     "\nVarTable capacity: %zu\nnum_of_vars: %zu\";\n",
-            parser->root, &parser->vars, parser->vars.names, parser->vars.capacity, parser->vars.size);
+            &parser->vars, parser->vars.names, parser->vars.capacity, parser->vars.size);
 
 
     DumpTokens(parser, log_file);
 
-    fprintf(log_file, "\nCurrent root: [%p]\n", (void*)parser->root);
 
     
     fprintf(log_file, "</pre>\n");

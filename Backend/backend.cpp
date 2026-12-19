@@ -55,7 +55,9 @@ void CompileOp(Node_t* node, VarTable* vars, LocalTable* cur_table, FILE* asm_fi
     my_assert(asm_file,);
     my_assert(label_cnt,);
 
-    switch(node->val.op) {
+    op_type oper = node->val.op;
+
+    switch(oper) {
 
         case OP_IN: {
             ssize_t idx = FindLocalVar(cur_table, node->left_son->val.index);
@@ -99,6 +101,31 @@ void CompileOp(Node_t* node, VarTable* vars, LocalTable* cur_table, FILE* asm_fi
             fprintf(asm_file, "SQRT\n");
             break;
 
+        case OP_JA:
+        case OP_JB:
+        case OP_JE:
+        case OP_JAE:
+        case OP_JBE:
+        case OP_JNE: {
+            char comp[LEN] = "";
+            strcpy(comp, CompName(oper));
+            
+            size_t id = (*label_cnt)++;
+            COMP_L(cur_loop_id);
+            COMP_R(cur_loop_id);
+            fprintf(asm_file, "SUB\nPUSH 0\n");
+            
+            fprintf(asm_file, "%s YES_%zu\n", comp, id);
+            fprintf(asm_file, "PUSH 0\n", id);
+            fprintf(asm_file, "JMP END_COMP_%zu\n", id);
+
+            fprintf(asm_file, "YES_%zu:\n", id);
+            fprintf(asm_file, "PUSH 1\n");
+            fprintf(asm_file, "JMP END_COMP_%zu\n", id);
+
+            fprintf(asm_file, "END_COMP_%zu:\n", id);
+            break;
+        }
 
         case OP_ASSIGN: {
             ssize_t idx = FindLocalVar(cur_table, node->left_son->val.index);
@@ -194,6 +221,34 @@ void CompileOp(Node_t* node, VarTable* vars, LocalTable* cur_table, FILE* asm_fi
             printf("UNKNOWN OP TO ASS: %d\n", node->val.op);
             CHECK_POINT
             break;
+    }
+}
+
+const char* CompName(op_type oper) {
+    switch(oper) {
+
+        case OP_JA:
+            return "JA";
+
+        case OP_JAE:
+            return "JAE";
+
+        case OP_JB:
+            return "JB";
+
+        case OP_JBE:
+            return "JBE";
+
+        case OP_JE:
+            return "JE";
+
+        case OP_JNE:
+            return "JNE";
+
+        default:
+            CHECK_POINT;
+            return NULL;
+
     }
 }
 

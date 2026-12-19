@@ -192,10 +192,12 @@ StackElem_t* lf_buffer(const char* name, size_t* buffer_size) {
  * @return const char* name of command
  */
 const char* CommandName(int command, size_t* arg_flag) {
-    my_assert(arg_flag != NULL, "Error");
-    my_assert(command >= 0, "Error");
-    my_assert(command <= sizeof(command_table) / sizeof(command_table[0]), "Error")
+    my_assert(arg_flag != NULL, NULL);
+    my_assert(command >= 0, NULL);
+    if (!(command <= sizeof(command_table) / sizeof(command_table[0])))
+        return "";
 
+    //printf(BLUE "%d\n" RESET, command);
     const CommandHandler* handler = find_command_handler(command);
     my_assert(handler != NULL, "");
 
