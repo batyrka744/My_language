@@ -75,15 +75,14 @@ void ParseChars(Parser* parser) {
     else {
         char cmd[2] = {parser->buffer[parser->pos], '\0'};
         ssize_t idx = find_op_by_name(cmd);
-        parser->pos++;
     
         if (idx >= 0) 
             PushToken(parser, NewOp(OP_TABLE[idx].type, NULL, NULL));
         else {
-            printf(RED "UNKNOWN WORD, char: %c\n" RESET, parser->buffer[parser->pos - 1]);
+            printf(RED "UNKNOWN WORD, char: %c\n" RESET, parser->buffer[parser->pos]);
             CHECK_POINT
         }
-            
+        parser->pos++;
     }
 }
 

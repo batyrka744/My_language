@@ -3,3 +3,7 @@
 .vscode
 *.txt
 *.asm
+*.dot
+*.html
+*.png
+Dumps/

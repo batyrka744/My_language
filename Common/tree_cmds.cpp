@@ -378,7 +378,7 @@ bool is_var_in_branch(const Node_t* node, ssize_t var_idx) {
     return is_var_in_branch(node->right_son, var_idx);   
 }
 
-Node_t* Simplify(Node_t* root, VarTable* vars, FILE* tex_file) {
+Node_t* Simplify(Node_t* root) {
     my_assert(root, NULL);
     bool changed = false;
 
@@ -583,6 +583,24 @@ Node_t* ConstFold(Node_t* node, bool* changed) {
                         return ReplaceWithNum(node, res, changed);
                 }
                 break;
+
+            case OP_JE:
+                return ReplaceWithNum(node, (int)(l == r), changed);
+
+            case OP_JNE:
+                return ReplaceWithNum(node, (int)(l != r), changed);
+
+            case OP_JA:
+                return ReplaceWithNum(node, (int)(l < r), changed);
+
+            case OP_JAE:
+                return ReplaceWithNum(node, (int)(l <= r), changed);
+
+            case OP_JB:
+                return ReplaceWithNum(node, (int)(l > r), changed);
+
+            case OP_JBE:
+                return ReplaceWithNum(node, (int)(l >= r), changed);
 
             default:
                 break;

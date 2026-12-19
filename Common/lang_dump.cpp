@@ -185,7 +185,7 @@ void RecOutputFull(Node_t* node, VarTable* vars, FILE* file) {
                     break;
             }
             fprintf(file, "\tnode%p [shape=Mrecord, fillcolor=\"%s\", label=\"{ node: %p | parent: %p | OP [%d] | %s | { <l> L: %p | <r> R: %p } }\"];\n",
-                    node, color, node, node->parent, node->val.op, OP_TABLE[(node->val.op)].name, node->left_son, node->right_son);
+                    node, color, node, node->parent, node->val.op, OP_TABLE[find_op_by_type((node->val.op))].name, node->left_son, node->right_son);
             break;
         }
 
@@ -241,7 +241,7 @@ void RecOutputMin(Node_t* node, VarTable* vars, FILE* file) {
                     strcpy(color, PURPLE_RGB);
                     break;
             }
-            fprintf(file, "\tnode%p [shape=invtriangle, fillcolor=\"%s\", label=\" %s\"];\n", node, color, OP_TABLE[(node->val.op)].name);
+            fprintf(file, "\tnode%p [shape=invtriangle, fillcolor=\"%s\", label=\" %s\"];\n", node, color, OP_TABLE[find_op_by_type((node->val.op))].name);
             break;
         }
         default:

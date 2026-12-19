@@ -122,7 +122,14 @@ enum op_type {
     OP_MAIN = 45,
     OP_CALL = 46,
     OP_RET = 47,
-    OP_COMMA = 48
+    OP_COMMA = 48,
+
+    OP_JE = 49,
+    OP_JNE = 50,
+    OP_JA = 51,
+    OP_JAE = 52,
+    OP_JB = 53,
+    OP_JBE = 54
 };
 
 struct op_info {
@@ -138,6 +145,8 @@ static const op_info OP_TABLE[] = {
     {DIV,       "/"                           },
     {SQRT,      "anal"                        },
     {POWER,     "dick"                        },
+
+    {MOD,       "mod"                         },
 
     {LN,        "ln"                          },
     {LOG,       "log"                         },
@@ -161,9 +170,7 @@ static const op_info OP_TABLE[] = {
     {ARCSH,     "arcsh"                       },
     {ARCCH,     "arcch"                       },
     {ARCTH,     "arcth"                       },
-    {ARCCTH,    "arccth"                      },
-
-    {MOD,       "mod"                         },  
+    {ARCCTH,    "arccth"                      },  
 
     {OP_IF,     "boss_of_this_gym"            },
     {OP_WHILE,  "dungeon_master"              },
@@ -186,7 +193,14 @@ static const op_info OP_TABLE[] = {
     {OP_FUNC,   "fucking_slaves"              },
     {OP_CALL,   "stick_my_fingers_in_your_ass"},
     {OP_RET,    "cum"                         },
-    {OP_COMMA,  ","                           }
+    {OP_COMMA,  ","                           },
+
+    {OP_JA,     "<"                           },
+    {OP_JAE,    "<="                          },
+    {OP_JB,     ">"                           },
+    {OP_JBE,    ">="                          },
+    {OP_JE,     "=="                          },
+    {OP_JNE,    "!="                          }
 };
 
 //-------------------------------------------------
@@ -273,7 +287,7 @@ Node_t* SimpleOp(Node_t* node, bool* changed);
 
 Node_t* ConstFold(Node_t* node, bool* changed);
 
-Node_t* Simplify(Node_t* root, VarTable* vars, FILE* tex_file);
+Node_t* Simplify(Node_t* root);
 
 Node_t* SimplifyNode(Node_t* node, bool* changed);
 

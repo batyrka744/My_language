@@ -17,7 +17,7 @@ Node_t* GetGrammar(Parser* parser) {
     }
     EXCEPT_OP(OP_END);
     
-    return root;
+    return Simplify(root);
 }
 
 Node_t* GetStatement(Parser* parser) {
@@ -36,7 +36,7 @@ Node_t* GetStatement(Parser* parser) {
         Node_t* var = parser->tokens[parser->pos++];
 
         EXCEPT_OP(OP_ASSIGN);
-        Node_t* expr = GetExpression(parser);
+        Node_t* expr = GetCompare(parser);
 
         EXCEPT_OP(OP_SEMI);
 
@@ -55,11 +55,11 @@ Node_t* GetCall(Parser* parser) {
     Node_t* args = NULL;
 
     if (CUR_TOK->val.type != OP || CUR_TOK->val.op != OP_RPAREN) {
-       args = GetExpression(parser);
+       args = GetCompare(parser);
 
        while (CUR_TOK->val.type == OP && CUR_TOK->val.op == OP_COMMA) {
             parser->pos++;
-            args = NewOp(OP_COMMA, args, GetExpression(parser));
+            args = NewOp(OP_COMMA, args, GetCompare(parser));
        }
     }
     EXCEPT_OP(OP_RPAREN);
@@ -124,7 +124,7 @@ Node_t* GetRet(Parser* parser) {
 
     Node_t* expr = NULL;
     if (CUR_TOK->val.type != OP || CUR_TOK->val.op != OP_SEMI) {
-        expr = GetExpression(parser);
+        expr = GetCompare(parser);
     }
 
     EXCEPT_OP(OP_SEMI);
@@ -173,7 +173,7 @@ Node_t* GetOut(Parser* parser) {
     ASSERT_OK(parser);
 
     EXCEPT_OP(OP_LPAREN);
-    Node_t* expr = GetExpression(parser);
+    Node_t* expr = GetCompare(parser);
 
     EXCEPT_OP(OP_RPAREN);
     EXCEPT_OP(OP_SEMI);
@@ -200,7 +200,7 @@ Node_t* GetWhile(Parser* parser) {
     ASSERT_OK(parser);
 
     EXCEPT_OP(OP_LPAREN);
-    Node_t* condition = GetExpression(parser);
+    Node_t* condition = GetCompare(parser);
     EXCEPT_OP(OP_RPAREN);
 
     parser->loop_deepth++;
@@ -214,7 +214,7 @@ Node_t* GetIf(Parser* parser) {
     ASSERT_OK(parser);
 
     EXCEPT_OP(OP_LPAREN);
-    Node_t* condition = GetExpression(parser);
+    Node_t* condition = GetCompare(parser);
     EXCEPT_OP(OP_RPAREN);
 
     Node_t* body = GetBlock(parser);
@@ -250,6 +250,36 @@ Node_t* GetBlock(Parser* parser) {
     }
     EXCEPT_OP(OP_RBRACE);
     return root;
+}
+
+Node_t* GetCompare(Parser* parser) {
+    ASSERT_OK(parser);
+
+    Node_t* val = GetExpression(parser);
+    op_type comp_op = CUR_TOK->val.op;
+    node_type comp_type = CUR_TOK->val.type;
+
+    if (comp_type == OP) {
+
+        switch(comp_op) {
+
+            case OP_JA:
+            case OP_JB:
+            case OP_JAE:
+            case OP_JBE:
+            case OP_JE:
+            case OP_JNE: {
+                parser->pos++;
+                Node_t* val2 = GetExpression(parser);
+                val = NewOp(comp_op, val, val2);
+                break;
+            }
+
+            default:
+                break;
+        }
+    }
+    return val;
 }
 
 Node_t* GetExpression(Parser* parser) {
@@ -322,7 +352,7 @@ Node_t* GetPrimary(Parser* parser) {
     if (CUR_TOK->val.op == OP_LPAREN) {
 
         parser->pos++;
-        Node_t* val = GetExpression(parser);
+        Node_t* val = GetCompare(parser);
 
         EXCEPT_OP(OP_RPAREN);
         return val;
@@ -355,7 +385,7 @@ Node_t* GetFunc(Parser* parser) {
     if (CUR_TOK->val.op == OP_LPAREN) {
 
         parser->pos++;
-        Node_t* left = GetExpression(parser);
+        Node_t* left = GetCompare(parser);
         node->left_son = left;
         left->parent = node;
     }

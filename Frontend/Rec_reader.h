@@ -55,6 +55,8 @@ Node_t* GetBreak(Parser* parser);
 
 Node_t* GetBlock(Parser* parser);
 
+Node_t* GetCompare(Parser* parser);
+
 Node_t* GetExpression(Parser* parser);
 
 Node_t* GetTerm(Parser* parser);
