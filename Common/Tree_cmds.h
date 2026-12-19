@@ -129,7 +129,8 @@ enum op_type {
     OP_JA = 51,
     OP_JAE = 52,
     OP_JB = 53,
-    OP_JBE = 54
+    OP_JBE = 54,
+    OP_INCLUDE = 55
 };
 
 struct op_info {
@@ -144,33 +145,6 @@ static const op_info OP_TABLE[] = {
     {MUL,       "*"                           },
     {DIV,       "/"                           },
     {SQRT,      "anal"                        },
-    /*{POWER,     "dick"                        },
-
-    {MOD,       "mod"                         },
-
-    {LN,        "ln"                          },
-    {LOG,       "log"                         },
-    {FACT,      "fact"                        },
-    {SGN,       "sgn"                         },
-    {ABS,       "abs"                         },
-
-    {SIN,       "flex"                        },
-    {COS,       "pose"                        }, 
-    {TG,        "tg"                          },
-    {CTG,       "ctg"                         },
-    {ARCSIN,    "arcsin"                      },
-    {ARCCOS,    "arccos"                      },
-    {ARCTG,     "arctg"                       },
-    {ARCCTG,    "arcctg"                      },
-
-    {SH,        "sh"                          },
-    {CH,        "ch"                          },
-    {TH,        "th"                          },
-    {CTH,       "cth"                         },
-    {ARCSH,     "arcsh"                       },
-    {ARCCH,     "arcch"                       },
-    {ARCTH,     "arcth"                       },
-    {ARCCTH,    "arccth"                      },  */
 
     {OP_IF,     "boss_of_this_gym"            },
     {OP_WHILE,  "dungeon_master"              },
@@ -189,7 +163,7 @@ static const op_info OP_TABLE[] = {
     {OP_ELSE,   "fuck_you"                    },
     {OP_BREAK,  "fisting_ass"                 },
     {OP_DOUBLE, "deep_dark_fantasy"           },
-    {OP_MAIN,   "amazing_sex"                 },
+    {OP_INCLUDE,"amazing_sex"                 },
     {OP_FUNC,   "fucking_slaves"              },
     {OP_CALL,   "stick_my_fingers_in_your_ass"},
     {OP_RET,    "cum"                         },
@@ -239,6 +213,7 @@ struct Parser {
 
     Node_t** tokens;
     size_t num_tokens;
+    size_t tok_capacity;
 
     size_t pos;
 

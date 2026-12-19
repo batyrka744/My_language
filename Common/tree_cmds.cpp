@@ -15,6 +15,7 @@ void init_project(Parser* project) {
 
     project->buffer = ReadFromFile(READ_FILE, &project->file_size);
     project->tokens = (Node_t**)calloc(project->file_size + 1, sizeof(Node_t*));
+    project->tok_capacity = project->file_size + 1;
     my_assert(project->tokens,);
 
     project->has_error = false;
@@ -724,27 +725,36 @@ void CollectLocals(Node_t* node, LocalTable* table) {
     my_assert(table,)
     if (!node)
         return;
+
     if (node->val.type == OP) {
+
         if (node->val.op == OP_FUNC) {
             return;
         }
+
         if (node->val.op == OP_CALL) {
             CollectLocals(node->right_son, table);
             return;
         }
     }
+
     bool new_var = true;
+
     if (node->val.type == VAR) {
+
         for (size_t i = 0; i < table->size; i++) {
+
             if (node->val.index == table->var_ids[i]) {
                 new_var = false;
                 break;
             }
         }
+
         if (new_var) {
             table->var_ids[table->size++] = node->val.index;
         }
     }
+
     CollectLocals(node->left_son, table);
     CollectLocals(node->right_son, table);
 }

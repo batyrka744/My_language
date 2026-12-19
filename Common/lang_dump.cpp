@@ -37,7 +37,10 @@ void LangDump_file(Parser* parser, errors err_code, const char* file, int line, 
     
     fprintf(log_file, "</pre>\n");
 
-    TreeDumpGraph(parser->root, &parser->vars, "In LangDump_file");
+    if (parser->root) {
+        TreeDumpGraph(parser->root, &parser->vars, "In LangDump_file");
+    }
+    
     fprintf(log_file, "<img src=\"graph.png\">\n<hr>\n");
 
     fclose(log_file);

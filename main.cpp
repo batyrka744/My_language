@@ -15,6 +15,7 @@ int main() {
     init_project(&parser);
 
     CreateLex(&parser);
+    LangDump_file(&parser, ERR_OK, __FILE__, __LINE__, __func__);
 
     parser.root = GetGrammar(&parser);
     LangDump_file(&parser, ERR_OK, __FILE__, __LINE__, __func__);

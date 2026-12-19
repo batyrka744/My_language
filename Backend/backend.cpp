@@ -1,7 +1,6 @@
 #include "Backend.h"
 
 void CompileToAsm(Parser* parser, const char* asm_file) {
-    //ASSERT_OK(parser);
     my_assert(asm_file,);
 
     FILE* file = fopen(asm_file, "w");
@@ -24,7 +23,7 @@ void CompileNode(Node_t* node, VarTable* vars, LocalTable* cur_table, FILE* asm_
     my_assert(asm_file,);
     my_assert(vars,);
     my_assert(label_cnt,);
-
+    
     if (!node) 
         return;
 
