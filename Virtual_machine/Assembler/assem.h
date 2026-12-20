@@ -64,6 +64,7 @@ struct AsmState {
     StackElem_t* bytecode;
     size_t ip;
     size_t capacity;
+    
     int pass;
     LabelsCase Case;
     int need_second_pass;

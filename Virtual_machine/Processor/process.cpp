@@ -194,6 +194,7 @@ StackElem_t* lf_buffer(const char* name, size_t* buffer_size) {
 const char* CommandName(int command, size_t* arg_flag) {
     my_assert(arg_flag != NULL, NULL);
     my_assert(command >= 0, NULL);
+
     if (!(command <= sizeof(command_table) / sizeof(command_table[0])))
         return "";
 
@@ -231,7 +232,8 @@ void DestroyIntel(processor* intel) {
  */
 void InitIntel(processor* v_m) {
     STACK_INIT(v_m->stk, STACK_CAPACITY);   
-    STACK_INIT(v_m->ret_stk, RECURSION_DEEPTH);    
+    STACK_INIT(v_m->ret_stk, RECURSION_DEEPTH); 
+       
     v_m->buffer_size = 0;
     v_m->pc = 0;
 

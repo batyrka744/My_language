@@ -14,13 +14,12 @@ int main() {
     Parser parser = {0};
     init_project(&parser);
 
-    CreateLex(&parser);
+    CreateLex(&parser); //преобразуем всю лексику в токены
+
+    parser.root = GetGrammar(&parser);   //строим AST
     LangDump_file(&parser, ERR_OK, __FILE__, __LINE__, __func__);
 
-    parser.root = GetGrammar(&parser);
-    LangDump_file(&parser, ERR_OK, __FILE__, __LINE__, __func__);
-
-    CompileToAsm(&parser, ASM_FILE);
+    CompileToAsm(&parser, ASM_FILE);      //переписываем в ассемлер
 
     destroy_project(&parser);
     return 0;

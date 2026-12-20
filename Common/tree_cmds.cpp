@@ -8,15 +8,17 @@ void init_project(Parser* project) {
 
     project->num_tokens = 0;
     project->pos = 0;
-    project->root = 0; //change
+    project->root = 0; 
 
     project->loop_deepth = 0;
     project->in_func = false;
 
     project->buffer = ReadFromFile(READ_FILE, &project->file_size);
+
     project->tokens = (Node_t**)calloc(project->file_size + 1, sizeof(Node_t*));
-    project->tok_capacity = project->file_size + 1;
     my_assert(project->tokens,);
+
+    project->tok_capacity = project->file_size + 1;
 
     project->has_error = false;
 }
@@ -41,6 +43,7 @@ char* ReadFromFile(const char* name, size_t* out_size) {
 
     int get_stat = fstat(fd, &file_info);
     my_assert(get_stat == 0, NULL);
+
     size_t file_size = (size_t)file_info.st_size;
 
     char* buffer = (char*)calloc(file_size + 5, sizeof(char));
@@ -62,13 +65,21 @@ void destroy_project(Parser* project) {
         DestroyBranch(project->root);
 
     free(project->tokens);
-    project->tokens = 0;
+    project->tokens = NULL;
     project->num_tokens = 0;
     
     project->has_error = false;
+    project->in_func = false;
+
+    project->loop_deepth = 0;
+    project->pos = 0;
+    project->file_size = 0;
+    project->tok_capacity = 0;
 
     VarTableDtor(&project->vars);
-    free(project->buffer);
+
+    if(project->buffer)
+        free(project->buffer);
 }
 
 //--------------------------------------------------- VAR FUNCTIONS ---------------------------------------
@@ -92,6 +103,7 @@ errors VarTableDtor(VarTable* table) {
         free(table->names[i]);
 
     free(table->names);
+
     table->capacity = 0;
     table->size = 0;
 
@@ -193,6 +205,7 @@ Node_t* NewNode(un_val value, Node_t* left, Node_t* right) {
             node->val.op = value.op;
             node->val.index = -1;
             node->val.type = OP;
+
             break;
 
         case VAR:
@@ -200,6 +213,7 @@ Node_t* NewNode(un_val value, Node_t* left, Node_t* right) {
             node->val.op = NO_OP;
             node->val.index = value.index;
             node->val.type = VAR;
+
             break;
 
         case NUM:
@@ -207,6 +221,7 @@ Node_t* NewNode(un_val value, Node_t* left, Node_t* right) {
             node->val.op = NO_OP;
             node->val.index = -1;
             node->val.type = NUM;
+
             break;
     }
     node->left_son = left;
@@ -281,6 +296,7 @@ errors DeleteNode(Node_t* node) {
     return ERR_OK;
 }
 
+//очищает ветку дерева(удаляет)
 errors DestroyBranch(Node_t* node) {
     my_assert(node != NULL, ERR_NULL_PTR);
 
@@ -367,6 +383,7 @@ errors LangVerify(const Parser* parser) {
 
 bool is_var_in_branch(const Node_t* node, ssize_t var_idx) {
     if (!node) return false;
+    my_assert(var_idx != -1, false);
     
     if (node->val.type == VAR && node->val.index == var_idx)
         return true;
@@ -380,6 +397,7 @@ bool is_var_in_branch(const Node_t* node, ssize_t var_idx) {
 
 Node_t* Simplify(Node_t* root) {
     my_assert(root, NULL);
+
     bool changed = false;
 
     do {
@@ -422,24 +440,29 @@ Node_t* SimpleOp(Node_t* node, bool* changed) {
         case ADD:
             if (node->left_son->val.type == NUM && is_zero(node->left_son->val.num)) 
                 return ReplaceWithSon(node, node->right_son, changed);
+
             if (node->right_son->val.type == NUM && is_zero(node->right_son->val.num))
                 return ReplaceWithSon(node, node->left_son, changed);
+
             break;
 
         case SUB:
             if (node->right_son->val.type == NUM && is_zero(node->right_son->val.num))
                 return ReplaceWithSon(node, node->left_son, changed);
+
             break;
 
         case MUL:
             if (node->left_son->val.type == NUM && is_equal(node->left_son->val.num, 1.0)) 
                 return ReplaceWithSon(node, node->right_son, changed);
+
             if (node->right_son->val.type == NUM && is_equal(node->right_son->val.num, 1.0))
                 return ReplaceWithSon(node, node->left_son, changed);
             
 
             if (node->left_son->val.type == NUM && is_zero(node->left_son->val.num))
                 return ReplaceWithNum(node, 0, changed);
+
             if (node->right_son->val.type == NUM && is_zero(node->right_son->val.num))
                 return ReplaceWithNum(node, 0, changed);
 
@@ -448,11 +471,14 @@ Node_t* SimpleOp(Node_t* node, bool* changed) {
         case DIV:
             if (node->left_son->val.type == NUM && is_zero(node->left_son->val.num))
                 return ReplaceWithNum(node, 0, changed);
+
             if (node->right_son->val.type == NUM && is_zero(node->right_son->val.num))
                 printf(RED "Dividing on 0!!!\n" RESET);
 
+
             if (node->right_son->val.type == NUM && is_equal(node->right_son->val.num, 1.0))
                 return ReplaceWithSon(node, node->left_son, changed);
+
             break;
 
 
@@ -468,8 +494,10 @@ Node_t* SimpleOp(Node_t* node, bool* changed) {
 
             if (node->left_son && node->left_son->val.type == NUM && is_zero(node->left_son->val.num))
                 return ReplaceWithNum(node, 0, changed);
+
             if (node->right_son && node->right_son->val.type == NUM && is_zero(node->right_son->val.num))
                 return ReplaceWithNum(node, 0, changed);
+
             break;
 
         case LN:
@@ -479,8 +507,10 @@ Node_t* SimpleOp(Node_t* node, bool* changed) {
 
             if (node->left_son && node->left_son->val.type == NUM && is_equal(node->left_son->val.num, 1))
                 return ReplaceWithNum(node, 0, changed);
+
             if (node->right_son && node->right_son->val.type == NUM && is_equal(node->right_son->val.num, 1))
                 return ReplaceWithNum(node, 0, changed);
+
             break;
 
         case LOG:
@@ -490,6 +520,7 @@ Node_t* SimpleOp(Node_t* node, bool* changed) {
 
             if (node->right_son->val.type == NUM && is_equal(node->right_son->val.num, 1))
                 return ReplaceWithNum(node, 0, changed);
+
             break;
 
         
@@ -497,6 +528,7 @@ Node_t* SimpleOp(Node_t* node, bool* changed) {
             if (node->left_son->val.type == NUM && node->right_son->val.type == NUM &&
                 is_zero(node->left_son->val.num) && is_zero(node->right_son->val.num))
                 printf(RED "0^0\n" RESET);
+
             else {
                 if (node->left_son->val.type == NUM && is_equal(node->left_son->val.num, 1))
                     return ReplaceWithNum(node, 1, changed);
@@ -515,8 +547,10 @@ Node_t* SimpleOp(Node_t* node, bool* changed) {
             
             if (node->left_son && node->left_son->val.type == NUM && is_equal(node->left_son->val.num, 0))
                 return ReplaceWithNum(node, 1, changed);
+
             if (node->right_son && node->right_son->val.type == NUM && is_equal(node->right_son->val.num, 0))
                 return ReplaceWithNum(node, 1, changed);
+
             break;
 
         default:
@@ -532,12 +566,14 @@ Node_t* ReplaceWithSon(Node_t* node, Node_t* alive, bool* changed) {
 
     if (node->left_son == alive)
         node->left_son = NULL;
+
     else if (node->right_son == alive)
         node->right_son = NULL;
     
     alive->parent = node->parent;
     DestroyBranch(node);
     *changed = true;
+
     return alive;
 }
 
@@ -547,6 +583,7 @@ Node_t* ReplaceWithNum(Node_t* node, double num, bool* changed) {
 
     Node_t* parent = node->parent;
     DestroyBranch(node);
+
     Node_t* res = _NUM(num);
     res->parent = parent;
     *changed = true;
@@ -579,6 +616,7 @@ Node_t* ConstFold(Node_t* node, bool* changed) {
                     
                     if (is_equal(round(res), res))
                         return ReplaceWithNum(node, round(res), changed);
+
                     else if (!is_equal(round(l), l) || !is_equal(round(r), r)) 
                         return ReplaceWithNum(node, res, changed);
                 }
@@ -613,8 +651,10 @@ Node_t* ConstFold(Node_t* node, bool* changed) {
 
 double CountVal(const Node_t* node, ssize_t var_idx, double x0) {
     my_assert(node, NAN);
+
     if (node->val.type == NUM)
         return node->val.num;
+
     if (node->val.type == VAR)
         return x0;
 
@@ -721,6 +761,7 @@ double CountOpTree(const Node_t* node, ssize_t var_idx, double x0) {
     return NAN;
 }
 
+//
 void CollectLocals(Node_t* node, LocalTable* table) {
     my_assert(table,)
     if (!node)
@@ -760,12 +801,12 @@ void CollectLocals(Node_t* node, LocalTable* table) {
 }
 
 ssize_t FindLocalVar(const LocalTable* table, size_t var_idx) {
-    my_assert(table, -1);
+    my_assert(table, NOT_FOUNDED);
 
     for (size_t i = 0; i < table->size; i++) {
         if (table->var_ids[i] == var_idx) 
             return i;
     }
 
-    return -1;
+    return NOT_FOUNDED;
 }

@@ -109,12 +109,16 @@ void ParseChars(Parser* parser) {
         strncpy(word, parser->buffer + start, parser->pos - start);
         ssize_t idx = find_op_by_name((const char*)word);
 
+
         if (idx == -1) 
             PushToken(parser, _VAR(word, &parser->vars));   
+
         else if (OP_TABLE[idx].type == OP_300) 
             PushToken(parser, _NUM(300));
+
         else if (OP_TABLE[idx].type == OP_INCLUDE)
             ParseInclude(parser);
+
         else 
             PushToken(parser, NewOp(OP_TABLE[idx].type, NULL, NULL));
     }
@@ -139,6 +143,7 @@ void ParseChars(Parser* parser) {
     }
 }
 
+//добавляет токен в массив
 void PushToken(Parser* parser, Node_t* node) {
     ASSERT_OK(parser);
     my_assert(node,);
@@ -151,5 +156,4 @@ void PushToken(Parser* parser, Node_t* node) {
         parser->tok_capacity = parser->tok_capacity * 2 + 1;
     }
     parser->tokens[parser->num_tokens++] = node;
-
 }

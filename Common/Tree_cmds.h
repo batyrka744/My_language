@@ -8,7 +8,7 @@
 
 //--------------------------------------------- MACROSES --------------------------------
 
-#define LANG_DEBUG
+//#define LANG_DEBUG
 
 #ifdef LANG_DEBUG
 #define ON_DEBUG(...) __VA_ARGS__
@@ -53,14 +53,6 @@ enum errors {
 enum node_type {NUM = 1, VAR = 2, OP = 3};
 
 //---------------- OP TYPE ------------
-
-enum op_priority {
-    PRIO_NONE = 0,
-    PRIO_ADD = 1,
-    PRIO_MUL = 2,
-    PRIO_POW = 3,
-    PRIO_FUNC = 4
-};
 
 enum op_type {
     NO_OP = 0, 

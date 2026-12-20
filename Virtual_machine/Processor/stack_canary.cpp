@@ -187,7 +187,6 @@ void StackDump(const stack_t* stk,  errors err_code, const char* file, int line,
     PrintBottom(stk);
 
     StackDump_file(stk, err_code, file, line, func);
-
 }
 
 /**
@@ -233,24 +232,33 @@ errors StackResize(stack_t* stk, size_t new_capacity) {
 const char* ErrCode(errors err) {
 
     switch(err) {
-        case 1:
+
+        case ERR_NULL_PTR:
             return "ERR_NULL_PTR";
-        case 2:
+
+        case ERR_NULL_DATA:
             return "ERR_NULL_DATA";
-        case 3:
+
+        case ERR_WRONG_CAPACITY:
             return "ERR_WRONG_CAPACITY";
-        case 4:
-            return "ERR_WRONG_CAPACITY";
-        case 5:
-            return "ERR_OVER_FLOW";
-        case 6:
+
+        case ERR_WRONG_SIZE:
+            return "ERR_WRONG_SIZE";
+
+        case ERR_OVERFLOW:
+            return "ERR_OVERFLOW";
+
+        case ERR_NO_MEMORY:
             return "ERR_NO_MEMORY";
-        case 7:
+
+        case ERR_ARR_CANARY:
             return "ERR_ARR_CANARY";
-        case 8:
+
+        case ERR_STK_CANARY:
             return "ERR_STK_CANARY";
+
         default:
-            return "ERR_OK";
+            break;
     }
 
     return "ERR_OK";
@@ -394,6 +402,7 @@ void PrintBottom_file(FILE* log_file, const stack_t* stk) {
 void StackDump_file(const stack_t* stk,  errors err_code, const char* file, int line, const char* func) {
     FILE* log_file = fopen(LOG_FILE, "w");
     PrintTop_file(log_file, stk, err_code, file, line, func);
+    
     PrintBottom_file(log_file, stk);
     fclose(log_file);
 }

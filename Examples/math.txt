@@ -280,6 +280,16 @@ fucking_slaves pow(a, b) enter_club
     cum exp(b * ln(a)) next_door
 two_blocks_down
 
+########## POW 1/3 ##########
+
+fucking_slaves cbrt(x) enter_club
+    boss_of_this_gym (x == 0) enter_club
+        cum 0 next_door
+    two_blocks_down
+
+    cum sgn(x) * pow(abs(x), 1 / 3) next_door
+two_blocks_down
+
 ##################################### Гиперболические и обратные к ним функции #################################
 
 ############ SH ###########

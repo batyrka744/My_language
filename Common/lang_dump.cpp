@@ -233,18 +233,23 @@ void RecOutputMin(Node_t* node, VarTable* vars, FILE* file) {
         case OP: {
             char color[256] = "";
             switch(node->val.op) {
+
                 case ADD:
                     strcpy(color, LIGHT_GREEN_RGB);
                     break;
+
                 case SUB:
                     strcpy(color, LIGHT_BLUE_RGB);
                     break;
+
                 case MUL:
                     strcpy(color, YELLOW_RGB);
                     break;
+
                 case DIV:
                     strcpy(color, BLUE_RGB);
                     break;  
+                    
                 default:
                     strcpy(color, PURPLE_RGB);
                     break;

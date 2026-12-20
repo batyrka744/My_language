@@ -1,7 +1,7 @@
 #include "Rec_reader.h"
 
 
-
+//парсит грамматику методом РБНФ
 Node_t* GetGrammar(Parser* parser) {
     ASSERT_OK(parser);
 
@@ -20,6 +20,7 @@ Node_t* GetGrammar(Parser* parser) {
     return Simplify(root);
 }
 
+//парсит оператор
 Node_t* GetStatement(Parser* parser) {
     ASSERT_OK(parser);
 
@@ -47,6 +48,7 @@ Node_t* GetStatement(Parser* parser) {
     return NULL;
 }
 
+//парсит вызов функции
 Node_t* GetCall(Parser* parser) {
     ASSERT_OK(parser);
 
@@ -66,6 +68,7 @@ Node_t* GetCall(Parser* parser) {
     return NewOp(OP_CALL, func_name, args);
 }
 
+//парсит операцию
 Node_t* GetOp(Parser* parser) {
     ASSERT_OK(parser);
 
@@ -106,6 +109,7 @@ Node_t* GetOp(Parser* parser) {
     return NULL;
 }
 
+//парсит break
 Node_t* GetBreak(Parser* parser) {
     ASSERT_OK(parser);
 
@@ -116,6 +120,7 @@ Node_t* GetBreak(Parser* parser) {
     return NewOp(OP_BREAK, NULL, NULL);
 }
 
+//парсит return
 Node_t* GetRet(Parser* parser) {
     ASSERT_OK(parser);
 
@@ -131,6 +136,7 @@ Node_t* GetRet(Parser* parser) {
     return NewOp(OP_RET, expr, NULL);
 }
 
+//парсит объявление функции
 Node_t* GetFunction(Parser* parser) {
     ASSERT_OK(parser);
 
@@ -147,19 +153,24 @@ Node_t* GetFunction(Parser* parser) {
     Node_t* args = NULL;
 
     if (CUR_TOK->val.type != OP || CUR_TOK->val.op != OP_RPAREN) {
+
         if (CUR_TOK->val.type != VAR) 
             SYN_ERROR(parser, "You can use only vars in function's description");
+
         args = parser->tokens[parser->pos++];
 
-        while (CUR_TOK->val.type == OP && CUR_TOK->val.op == OP_COMMA) {
+        while (CUR_TOK->val.type == OP && CUR_TOK->val.op == OP_COMMA) {    //если несколько аргументов
             parser->pos++;
+
             if (CUR_TOK->val.type != VAR) 
                 SYN_ERROR(parser, "You can use only vars in function's description");
+
             args = NewOp(OP_COMMA, args, parser->tokens[parser->pos++]);
         }
     }
     EXCEPT_OP(OP_RPAREN);
     func_name->left_son = args;
+
     if (args)
         args->parent = func_name;
 
@@ -169,6 +180,7 @@ Node_t* GetFunction(Parser* parser) {
     return NewOp(OP_FUNC, func_name, body);
 }
 
+//парсит вывод
 Node_t* GetOut(Parser* parser) {
     ASSERT_OK(parser);
 
@@ -181,13 +193,14 @@ Node_t* GetOut(Parser* parser) {
     return NewOp(OP_OUT, expr, NULL);
 }
 
+//парсит ввод
 Node_t* GetIn(Parser* parser) {
     ASSERT_OK(parser);
 
     EXCEPT_OP(OP_LPAREN);
-    if (CUR_TOK->val.type != VAR) {
+    if (CUR_TOK->val.type != VAR) 
         SYN_ERROR(parser, "");
-    }
+    
     Node_t* var = parser->tokens[parser->pos++];
 
     EXCEPT_OP(OP_RPAREN);
@@ -196,6 +209,7 @@ Node_t* GetIn(Parser* parser) {
     return NewOp(OP_IN, var, NULL);
 }
 
+//парсит цикл
 Node_t* GetWhile(Parser* parser) {
     ASSERT_OK(parser);
 
@@ -210,6 +224,7 @@ Node_t* GetWhile(Parser* parser) {
     return NewOp(OP_WHILE, condition, body);
 }
 
+//парсит условный оператор
 Node_t* GetIf(Parser* parser) {
     ASSERT_OK(parser);
 
@@ -234,7 +249,7 @@ Node_t* GetIf(Parser* parser) {
 
 
 
-
+//парсит блок операторов
 Node_t* GetBlock(Parser* parser) {
     ASSERT_OK(parser);
 
@@ -243,6 +258,7 @@ Node_t* GetBlock(Parser* parser) {
 
     while (CUR_TOK->val.type != OP || CUR_TOK->val.op != OP_RBRACE) {
         Node_t* node = GetStatement(parser);
+
         if (root == NULL) 
             root = node;
         else
@@ -252,6 +268,7 @@ Node_t* GetBlock(Parser* parser) {
     return root;
 }
 
+//парсит сравнение
 Node_t* GetCompare(Parser* parser) {
     ASSERT_OK(parser);
 
@@ -282,6 +299,7 @@ Node_t* GetCompare(Parser* parser) {
     return val;
 }
 
+//парсит + и -
 Node_t* GetExpression(Parser* parser) {
     ASSERT_OK(parser);
 
@@ -301,6 +319,7 @@ Node_t* GetExpression(Parser* parser) {
     return val;
 }
 
+//парсит * и -
 Node_t* GetTerm(Parser* parser) {
     ASSERT_OK(parser);
 
@@ -326,6 +345,7 @@ Node_t* GetTerm(Parser* parser) {
     return val;
 }
 
+//парсит степень (за неимением команды степени в ассемблере не используется)
 Node_t* GetPower(Parser* parser) {
     ASSERT_OK(parser);
 
@@ -340,13 +360,14 @@ Node_t* GetPower(Parser* parser) {
     return val;
 }
 
+//парсит скобки
 Node_t* GetPrimary(Parser* parser) {
     ASSERT_OK(parser);
 
     if (CUR_TOK->val.type == VAR) {
-        if (parser->tokens[parser->pos + 1]->val.type == OP && parser->tokens[parser->pos + 1]->val.op == OP_LPAREN) {
+        if (parser->tokens[parser->pos + 1]->val.type == OP && parser->tokens[parser->pos + 1]->val.op == OP_LPAREN) 
             return GetCall(parser);
-        }
+        
         return parser->tokens[parser->pos++];
     }
     if (CUR_TOK->val.type == OP && CUR_TOK->val.op == OP_LPAREN) {
@@ -374,6 +395,7 @@ Node_t* GetPrimary(Parser* parser) {
     return NULL;
 }
 
+//парсит стандартные функции
 Node_t* GetFunc(Parser* parser) {
     ASSERT_OK(parser);
 
@@ -390,6 +412,7 @@ Node_t* GetFunc(Parser* parser) {
     return node;
 }
 
+//синтаксическая ошибка
 void SyntaxError(Parser* parser, const char* warning, const char* file, int line, const char* func) {
     my_assert(parser,);
     my_assert(file,);
@@ -412,5 +435,4 @@ void SyntaxError(Parser* parser, const char* warning, const char* file, int line
     printf(MAGENTA "%s\n", warning);
     printf(YELLOW "At token #%zu | %s:%d (%s)\n" RESET, parser->pos, file, line, func);
     parser->pos++;
-    //exit(-1);
 }

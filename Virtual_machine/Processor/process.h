@@ -19,11 +19,11 @@
 
 #define FILE_LOG "Dumps/proc_dump.txt"
 
+#define STACK_DEBUG
+
+
 static const char* before_ass = "back.asm";
 static const char* after_ass = "Virtual_machine//Processor//bytecode.txt";
-
-
-#define STACK_DEBUG
 
 //-------------------------------------------- STRUCTURES -----------------------------------------------
 
@@ -45,8 +45,10 @@ typedef void (*command_func_t)(struct processor* v_m, size_t* breakflag, errors*
 
 struct CommandHandler {
     const char* name;
+
     commands opcode;
     command_func_t func;
+
     int has_arg;
 };
 
@@ -76,35 +78,35 @@ const CommandHandler* find_command_handler(int command);
 //------------------------------------------ ARRAY WITH COMMANDS ----------------------------------------------
 
 static const CommandHandler command_table[] = {
-    {"PUSH", PUSH, exec_push, YES},
-    {"PUSHr", PUSHr, exec_push_r, YES},
-    {"POP",  POP,  exec_pop, YES},
-    {"HLT",  HLT,  exec_hlt, NO}, 
-    {"ADD",  ADD,  exec_add, NO},
-    {"SUB",  SUB,  exec_sub, NO},
-    {"MUL",  MUL,  exec_mul, NO},
-    {"IN",   IN,   exec_in, NO},
+    {"PUSH", PUSH, exec_push, YES       },
+    {"PUSHr", PUSHr, exec_push_r, YES   },
+    {"POP",  POP,  exec_pop, YES        },
+    {"HLT",  HLT,  exec_hlt, NO         }, 
+    {"ADD",  ADD,  exec_add, NO         },
+    {"SUB",  SUB,  exec_sub, NO         },
+    {"MUL",  MUL,  exec_mul, NO         },
+    {"IN",   IN,   exec_in, NO          },
 
-    {"JA",   JA,   exec_ja, YES},
-    {"JB",   JB,   exec_jb, YES},
+    {"JA",   JA,   exec_ja, YES         },
+    {"JB",   JB,   exec_jb, YES         },
 
-    {"DIV",  DIV,  exec_div, NO},
-    {"OUT",  OUT,  exec_out, NO},
+    {"DIV",  DIV,  exec_div, NO         },
+    {"OUT",  OUT,  exec_out, NO         },
     
-    {"CALL", CALL, exec_call, YES},
-    {"RET",  RET,  exec_ret, NO},  
+    {"CALL", CALL, exec_call, YES       },
+    {"RET",  RET,  exec_ret, NO         },  
 
-    {"PUSHm", PUSHm, exec_push_m, YES},
-    {"POPm", POPm, exec_pop_m, YES},
-    {"DMP", DMP, exec_dmp, NO},
+    {"PUSHm", PUSHm, exec_push_m, YES   },
+    {"POPm", POPm, exec_pop_m, YES      },
+    {"DMP", DMP, exec_dmp, NO           },
     {"PUSHmr", PUSHmr, exec_push_mr, YES},
-    {"POPmr", POPmr, exec_pop_mr, YES},
+    {"POPmr", POPmr, exec_pop_mr, YES   },
 
-    {"SQRT", SQRT, exec_sqrt, NO},
+    {"SQRT", SQRT, exec_sqrt, NO        },
 
-    {"JMP",  JMP,  exec_jmp, YES},
-    {"JAE",  JAE,  exec_jae, YES},
-    {"JBE",  JBE,  exec_jbe, YES},
-    {"JE",   JE,   exec_je, YES},
-    {"JNE",  JNE,  exec_jne, YES},
+    {"JMP",  JMP,  exec_jmp, YES        },
+    {"JAE",  JAE,  exec_jae, YES        },
+    {"JBE",  JBE,  exec_jbe, YES        },
+    {"JE",   JE,   exec_je, YES         },
+    {"JNE",  JNE,  exec_jne, YES        },
 };

@@ -1,0 +1,146 @@
+amazing_sex "Examples/math.txt"
+
+sucking (A) next_door
+sucking (B) next_door
+sucking (C) next_door
+sucking (D) next_door
+
+boss_of_this_gym (A == 0) enter_club
+    solve_square(B, C, D) next_door
+two_blocks_down 
+
+fuck_you enter_club
+
+    a slap B / A next_door
+    b slap C / A next_door
+    c slap D / A next_door
+
+    Q slap (a * a - 3 * b) / 9 next_door
+    R slap (2 * a * a * a - 9 * a * b + 27 * c) / 54 next_door
+    S slap Q * Q * Q - R * R next_door
+
+
+    boss_of_this_gym (S > 0) enter_club
+        trig_roots(R, Q, a) next_door
+    two_blocks_down
+
+    boss_of_this_gym (S < 0) enter_club
+        hiperbolic_roots(R, Q, a, c) next_door
+    two_blocks_down
+
+    boss_of_this_gym (S == 0) enter_club
+        same_roots(R, a) next_door
+    two_blocks_down
+
+two_blocks_down
+
+
+fucking_slaves trig_roots(R, Q, a) enter_club
+    pi slap 3.14159265 next_door
+
+    f slap (arccos(R / anal(Q * Q * Q))) / 3 next_door
+
+    x1 slap -2 * anal(Q) * cos(f) - a / 3 next_door
+    x2 slap -2 * anal(Q) * cos(f + 2 * pi / 3) - a / 3 next_door
+    x3 slap -2 * anal(Q) * cos(f - 2 * pi / 3) - a / 3 next_door
+
+    oh_yes_sir(x1) next_door
+    oh_yes_sir(x2) next_door
+    oh_yes_sir(x3) next_door
+
+two_blocks_down
+
+fucking_slaves hiperbolic_roots(R, Q, a, c) enter_club
+
+    boss_of_this_gym (Q > 0) enter_club
+        f slap (arcch(abs(R) / anal(Q * Q * Q))) / 3 next_door
+
+        x slap -2 * sgn(R) * anal(Q) * ch(f) - a / 3 next_door
+        oh_yes_sir(x) next_door
+    two_blocks_down
+
+    boss_of_this_gym (Q < 0) enter_club
+        f slap (arcsh(abs(R) / anal(abs(Q * Q * Q)))) / 3 next_door
+
+        x slap -2 * sgn(R) * anal(abs(Q)) * sh(f) - a / 3 next_door
+        oh_yes_sir(x) next_door
+    two_blocks_down
+
+    boss_of_this_gym (Q == 0) enter_club
+        x slap -cbrt(c - a * a * a / 27) - a / 3 next_door
+        oh_yes_sir(x) next_door
+    two_blocks_down
+
+two_blocks_down
+
+fucking_slaves same_roots(R, a) enter_club
+
+    boss_of_this_gym (R == 0) enter_club
+        oh_yes_sir(-a / 3) next_door
+    two_blocks_down
+
+    fuck_you enter_club
+        x1 slap -2 * cbrt(R) - a / 3 next_door
+        x2 slap cbrt(R) - a / 3 next_door
+
+        oh_yes_sir(x1) next_door
+        oh_yes_sir(x2) next_door
+
+    two_blocks_down
+two_blocks_down
+
+
+fucking_slaves solve_square(a, b, c) enter_club
+
+    boss_of_this_gym (a == 0) enter_club
+        solve_linear(b, c) next_door
+    two_blocks_down
+
+    fuck_you enter_club
+        D slap b * b - 4 * a * c next_door
+
+        boss_of_this_gym (D > 0) enter_club 
+            x1 slap (-b - anal(D)) / (2 * a) next_door
+            x2 slap (-b + anal(D)) / (2 * a) next_door
+
+            oh_yes_sir(x1) next_door
+            oh_yes_sir(x2) next_door
+
+        two_blocks_down
+
+        boss_of_this_gym (D == 0) enter_club
+
+            x slap -b / (2 * a) next_door
+            oh_yes_sir(x) next_door
+
+        two_blocks_down
+
+        boss_of_this_gym (D < 0) enter_club
+            oh_yes_sir(-1488) next_door
+        two_blocks_down
+
+    two_blocks_down
+
+two_blocks_down
+
+
+
+fucking_slaves solve_linear(a, b) enter_club
+
+    boss_of_this_gym (a == 0) enter_club
+
+        boss_of_this_gym (b == 0) enter_club
+            oh_yes_sir(14881488) next_door
+        two_blocks_down
+
+        fuck_you enter_club
+            oh_yes_sir(-1488) next_door
+        two_blocks_down
+
+    two_blocks_down
+
+    fuck_you enter_club
+        oh_yes_sir(-b / a) next_door
+    two_blocks_down
+
+two_blocks_down

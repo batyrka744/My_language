@@ -4,11 +4,9 @@
 #define CUR_TOK parser->tokens[parser->pos]
 
 
-#define ERROR printf(RED "Syntax error in %s:%d: \n" RESET, __FILE__, __LINE__);
-
 #define SYN_ERROR(parser, warning) SyntaxError(parser, warning, __FILE__, __LINE__, __func__)
 
-
+//проверяет соответствие следующего элемента массива и двигает указатель
 #define EXCEPT_OP(oper) if (CUR_TOK->val.type != OP || CUR_TOK->val.op != oper) {   \
         char warning[LEN] = "";                                                      \
         char real[LEN] = "";                                                          \
@@ -23,11 +21,13 @@
                                                                                                \
         } else if (CUR_TOK->val.type == VAR) {                                                  \
             strcpy(real, parser->vars.names[CUR_TOK->val.index]);                                \
-        } else {                                                                                  \
-            sprintf(real, "%lg", CUR_TOK->val.num);                                                \
-        } sprintf(warning, "Hey buddy, I think you got the wrong token. Expected '%s', not '%s'",   \
-                OP_TABLE[idx_exp].name, real);                                                       \
-        SYN_ERROR(parser, warning);                                                                   \
+                                                                                                  \
+        } else {                                                                                   \
+            sprintf(real, "%lg", CUR_TOK->val.num);                                                 \
+                                                                                                     \
+        } sprintf(warning, "Hey buddy, I think you got the wrong token. Expected '%s', not '%s'",     \
+                OP_TABLE[idx_exp].name, real);                                                         \
+        SYN_ERROR(parser, warning);                                                                     \
     } else parser->pos++;
 
 
@@ -68,4 +68,3 @@ Node_t* GetPrimary(Parser* parser);
 Node_t* GetFunc(Parser* parser);
 
 void SyntaxError(Parser* parser, const char* warning, const char* file, int line, const char* func);
-

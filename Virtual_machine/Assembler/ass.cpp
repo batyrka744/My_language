@@ -11,7 +11,8 @@ int main(int argc, char* argv[]) {
         start_work(&ass_main, &state, before_ass);  //initialization of structs
     else {
         CHECK_POINT
-        char beginning[FILE_NAME_LENGTH] = "Tests/";
+        char beginning[FILE_NAME_LENGTH] = "";
+
         strcat(beginning, argv[1]);
         start_work(&ass_main, &state, beginning);  //initialization of structs
     }
@@ -118,7 +119,6 @@ int ParseNoArg(const CommandInfo* cmd, const char* end_of_line, AsmState* state)
         return ERROR;
     } 
 
-
     state->bytecode[state->ip++] = (StackElem_t)cmd->opcode;   //записываем код команды в буфер
 
     return OK;
@@ -145,10 +145,12 @@ int ParseWithArg(const CommandInfo* cmd, const char* end_of_line, AsmState* stat
             printf(RED "Syntax error: rubbish after label '%s'\n" RESET, label_name);
             return ERROR;
         } 
+        
         if (CheckRubbish(end_of_line + offset) != 0) {
             printf(RED "Syntax Error: rubbish after label '%s'\n" RESET, label_name);
             return ERROR;
         }
+
         int target_address = find_label(&state->Case, label_name);   //ищем адрес в таблице меток
 
         if (target_address == -1) {    //метка ещё не найдена
@@ -169,6 +171,7 @@ int ParseWithArg(const CommandInfo* cmd, const char* end_of_line, AsmState* stat
 
         int offset = 0;
         if (sscanf(end_of_line, " [ %lg ]%n", &num_val, &offset) == 1) {
+
             if(CheckRubbish(end_of_line + offset) != 0) {
                 printf(RED "Syntax error: rubbish after number '%lg'\n" RESET, num_val);
                 return ERROR;
@@ -188,7 +191,9 @@ int ParseWithArg(const CommandInfo* cmd, const char* end_of_line, AsmState* stat
         int val_offset = 0;
         offset = 0;
         if (sscanf(end_of_line, " [ %[^]+ \t\r\n] + %d ]%n", reg_name, &val_offset, &offset) == 2 && offset > 0) {
+
             int reg_num = FindRegister((const char*)reg_name);   //находим номер регистра в массиве
+
             if (reg_num == NOT_FOUNDED) {
                 printf(RED "Invalid name of register\n" RESET);
                 return ERROR;
@@ -206,11 +211,13 @@ int ParseWithArg(const CommandInfo* cmd, const char* end_of_line, AsmState* stat
         }
 
         if (sscanf(end_of_line, " [ %[^] \t\r\n] ]%n", reg_name, &offset) == 1) {
+
             if (CheckRubbish(end_of_line + offset) != 0) {
                 printf(RED "Syntax error: rubbish after register '%s'\n" RESET, reg_name);
                 return ERROR;
             }
             int reg_num = FindRegister((const char*)reg_name);   //находим номер регистра в массиве
+
             if (reg_num == NOT_FOUNDED) {
                 printf(RED "Invalid name of register\n" RESET);
                 return ERROR;
@@ -230,6 +237,7 @@ int ParseWithArg(const CommandInfo* cmd, const char* end_of_line, AsmState* stat
 
 
         if (sscanf(end_of_line, "%lg%n", &num_val, &offset) == 1) {
+
             if(CheckRubbish(end_of_line + offset) != 0) {
                 printf(RED "Syntax error: rubbish after number '%lg'\n" RESET, num_val);
                 return ERROR;
@@ -242,7 +250,8 @@ int ParseWithArg(const CommandInfo* cmd, const char* end_of_line, AsmState* stat
         }
 
         if (sscanf(end_of_line, "%s%n", reg_name, &offset) == 1) {
-            if(CheckRubbish(end_of_line + offset) != 0) {
+
+            if (CheckRubbish(end_of_line + offset) != 0) {
                 printf(RED "Syntax error: rubbish after register '%s'\n" RESET, reg_name);
                 return ERROR;
             }
@@ -273,17 +282,17 @@ int ParseWithArg(const CommandInfo* cmd, const char* end_of_line, AsmState* stat
  * @return int 0 if okcelse -1
  */
 int CheckRubbish(const char* str) {
-    if (str == NULL) {
+    if (str == NULL) 
         return OK;
-    }
+    
 
     for (size_t i = 0; str[i] != '\0'; i++) {   //комментарий
         if (str[i] == ';')
             return OK;
         
-        if(!isspace((char)str[i])) {
+        if(!isspace((char)str[i])) 
             return ERROR;
-        }
+        
     }
     return OK;
 }
@@ -321,17 +330,14 @@ static int FindRegister(const char* reg_name) {
  * @return Line* array with pointers to the strings and their length(needs to free)
  */
 Line* SplitLines(char* buffer, size_t file_size, size_t* nLines) {
-
     my_assert(file_size != 0, NULL);
     my_assert(buffer != NULL, NULL); 
-
 
     Line* index = (Line*)calloc(file_size, sizeof(Line));//ass
     
     size_t str_num = 1;
     index[0].str = &buffer[0];
 
-    
     for (size_t i = 0; i < file_size; i++) { 
 
         if (buffer[i] == '\n'  && i < file_size - 1) {
@@ -439,24 +445,6 @@ CommandInfo* FindCommand(const char* name) {
 }
 
 /**
- * @brief finishes work
- * 
- * @param[in, out] state pointer on structure with assembler's characteristic
- * @param[in, out] ass_main pointer on structure with project data
- */
-void finish_work(AsmState* state, project* ass_main) {
-    my_assert(state != NULL,);
-    my_assert(ass_main != NULL,);
-    my_assert(ass_main->file_write != NULL,);
-
-    fclose(ass_main->file_write); 
-
-    free(state->bytecode);
-    free(ass_main->index);
-    free(ass_main->buffer);
-}
-
-/**
  * @brief starts work with processor
  * 
  * @param[in, out] ass_main pointer on structure with project data
@@ -478,4 +466,22 @@ void start_work(project* ass_main, AsmState* state, const char* before_assem) {
 
     state->pass = FIRST_PASS; 
     state->bytecode = (StackElem_t*)calloc(ass_main->nLines*2 + 1, sizeof(StackElem_t));
+}
+
+/**
+ * @brief finishes work
+ * 
+ * @param[in, out] state pointer on structure with assembler's characteristic
+ * @param[in, out] ass_main pointer on structure with project data
+ */
+void finish_work(AsmState* state, project* ass_main) {
+    my_assert(state != NULL,);
+    my_assert(ass_main != NULL,);
+    my_assert(ass_main->file_write != NULL,);
+
+    fclose(ass_main->file_write); 
+
+    free(state->bytecode);
+    free(ass_main->index);
+    free(ass_main->buffer);
 }

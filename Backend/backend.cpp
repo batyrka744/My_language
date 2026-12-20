@@ -6,7 +6,7 @@ void CompileToAsm(Parser* parser, const char* asm_file) {
     FILE* file = fopen(asm_file, "w");
     my_assert(file,);
 
-    fprintf(file, "PUSH 0\nPOP BX\n");
+    fprintf(file, "PUSH 0\nPOP BX\n");        //регистр для сдвига фрейма
 
     LocalTable global_table = {0};
     CollectLocals(parser->root, &global_table);
@@ -141,9 +141,10 @@ void CompileOp(Node_t* node, VarTable* vars, LocalTable* cur_table, FILE* asm_fi
             fprintf(asm_file, "PUSH 0\n");
 
             if (node->right_son->val.type == OP && node->right_son->val.op == OP_ELSE) {
+
                 fprintf(asm_file, "JAE ELSE_%zu\n", id);
                 CompileNode(node->right_son->left_son, vars, cur_table, asm_file, label_cnt, cur_loop_id);
-                fprintf(asm_file, "JMP IF_END%zu\n", id);
+                fprintf(asm_file, "JMP IF_END_%zu\n", id);
 
                 fprintf(asm_file, "ELSE_%zu:\n", id);
                 CompileNode(node->right_son->right_son, vars, cur_table, asm_file, label_cnt, cur_loop_id);
@@ -205,9 +206,9 @@ void CompileOp(Node_t* node, VarTable* vars, LocalTable* cur_table, FILE* asm_fi
         case OP_CALL:
             COMP_R(cur_loop_id);
 
-            fprintf(asm_file, "PUSH BX\nPUSH %zu\nADD\nPOP BX\n", cur_table->size);
+            fprintf(asm_file, "PUSH BX\nPUSH %zu\nADD\nPOP BX\n", cur_table->size);    //увеличиваем из-за вызова функции
             fprintf(asm_file, "CALL FUNC_START_%zd\n", node->left_son->val.index);
-            fprintf(asm_file, "PUSH BX\nPUSH %zu\nSUB\nPOP BX\n", cur_table->size);
+            fprintf(asm_file, "PUSH BX\nPUSH %zu\nSUB\nPOP BX\n", cur_table->size);    //уменьшаем регистр
 
             break;
 
@@ -251,6 +252,7 @@ const char* CompName(op_type oper) {
     }
 }
 
+//раскладывает аргументы по локальным переменным нового фрейма
 void PopParams(Node_t* node, FILE* asm_file, const LocalTable* table) {
     if (!node)
         return;
@@ -258,6 +260,7 @@ void PopParams(Node_t* node, FILE* asm_file, const LocalTable* table) {
     if (node->val.type == OP && node->val.op == OP_COMMA) {
         PopParams(node->right_son, asm_file, table);
         PopParams(node->left_son, asm_file, table);
+
         return;
     }
 
